@@ -1,0 +1,6 @@
+.godot/
+.DS_Store
+__pycache__/
+/build/
+/evidence/generated/
+/phaser4/node_modules/

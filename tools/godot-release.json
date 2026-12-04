@@ -1,0 +1,20 @@
+{
+  "version": "4.7.2",
+  "build": "4.7.2.stable.official.ed1daf0bf",
+  "linux_editor_sha256": "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4",
+  "export_archive_length": 1281349702,
+  "web_templates": [
+    {
+      "name": "web_nothreads_debug.zip",
+      "first_byte": 1043322972,
+      "last_byte": 1053533744,
+      "sha256": "08962aefef811b603541d7951ac67ef00413aad2d978855183c28adee98f626a"
+    },
+    {
+      "name": "web_nothreads_release.zip",
+      "first_byte": 1053533745,
+      "last_byte": 1063755633,
+      "sha256": "d3ee2f08cef0cf3cf6678a6355a92a8db48ccdd35cbd2e8bfd5f0e8a0b4032a0"
+    }
+  ]
+}
