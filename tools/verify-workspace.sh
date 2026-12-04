@@ -12,16 +12,12 @@ if [[ "$target" != phaser4 ]]; then
     engine=$(python3 tools/install-godot.py)
     AFTERLIGHT_GODOT="$engine" bash tools/build-web.sh
     "$engine" --headless --path . res://tests/ui_showcase.tscn -- --verify-ui
+    web_python=$(bash tools/setup-web-tests.sh)
+    "$web_python" tools/verify-web.py --web-dir build/web
 fi
 
 if [[ "$target" != godot ]]; then
     bash tools/setup-workspace.sh phaser4
     node_bin=$(bash tools/install-phaser-node.sh)
-    export PATH="$node_bin:$PATH"
-    cd phaser4
-    npm run lint
-    npm run build
-    npm run check:budget
-    npm run test:e2e
-    npm run test:extensions
+    (cd phaser4 && PATH="$node_bin:$PATH" npm run verify)
 fi

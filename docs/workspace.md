@@ -1,34 +1,54 @@
 # Gamedev 공통 작업공간
 
-Afterlight는 저장소 루트의 Godot UI 검증 프로젝트다. `phaser4/`는 이전 `Phaser 4 개발 구성 점검` 채팅의 `work` 브랜치 커밋 `0abba47`에서 가져온 유물 수집 프로젝트다. 원본 실행 코드, 잠금 파일, 에셋과 Phaser 전용 스킬을 사용한다. 두 프로젝트의 화면 설계 절차는 루트 `game-ui-composition`에 모았고, Phaser 사례는 프로젝트 문서에 남겼다. [Godot 프로젝트](../README.md) · [Phaser 프로젝트](../phaser4/README.md) · [Phaser 설계 사례](../phaser4/docs/ui-pipeline/relic-hunt.md)
+## 새 Codex Cloud 채팅의 시작 위치
 
-## Cloud 설치와 검증
+Cloud 환경에서 **gamedev**를 선택하고 작업 폴더를 **`/workspace/gamedev`**로 지정한다. 해당 환경은 [Gamedev 저장소](https://github.com/unhappytree0910-debug/gamedev)의 `main`을 이 위치에 체크아웃한다. 첫 요청이나 명령의 작업 폴더도 아래 위치로 지정한다.
 
-```sh
-bash tools/setup-workspace.sh all
-bash tools/verify-workspace.sh all
-```
+| 작업 | 작업 폴더 | 해당 위치에서 찾는 스킬 |
+| --- | --- | --- |
+| 공통 도구 및 Afterlight Godot | `/workspace/gamedev` | `game-ui-composition`, `godot-game-development` |
+| 기존 Phaser 4 유물 수집 예제 | `/workspace/gamedev/phaser4` | Phaser 공식·프로젝트 스킬과 상위 저장소 스킬 |
+| 생성한 새 게임 | `/workspace/projects/<게임 이름>` | 복사된 공통 스킬과 해당 엔진 스킬 |
 
-Godot 환경은 현재 빌드와 일치하는 엔진을 재사용한다. 필요 시 공식 Linux x86_64 엔진을 사용자 캐시에 설치한다. 고정된 4.7.2 안정 빌드와 단일 스레드 Web 템플릿은 체크섬으로 검증한다. Web 템플릿은 공식 다운로드의 필요한 ZIP 항목만 가져온다. [고정 버전과 체크섬](../tools/godot-release.json)
+첫 요청에 붙여넣을 예시
 
-Phaser 설치는 `.nvmrc`의 Node 24.22.1과 원본 `package-lock.json`을 사용한다. Cloud에 정확한 Node 버전이 필요하면 공식 Linux x86_64 배포본을 사용자 캐시에 내려받아 체크섬으로 확인한다. Phaser 원본의 설치 스크립트가 npm 의존성과 Chromium·Firefox·WebKit을 준비한다. `all`, `godot`, `phaser4` 중 필요한 범위를 지정할 수 있다. `bash tools/setup-workspace.sh phaser4 --editors`는 기존 선택형 편집기와 공식 Phaser 예제도 복구한다. [Phaser 제작 도구](../phaser4/docs/toolchain.md)
+> `gamedev` Cloud에서 `/workspace/gamedev`를 시작 폴더로 사용해. 기존 Phaser 예제를 작업할 때는 `/workspace/gamedev/phaser4`, 새 게임은 생성된 그 프로젝트 폴더에서 진행해.
 
-## 새 게임
+Figma는 연결된 계정의 파일 권한을 사용한다. 첫 실행에 도구가 필요하면 아래 설치를 실행한다.
 
-```sh
-bash tools/new-game.sh godot my-godot-game
-bash tools/new-game.sh phaser4 my-phaser-game
-```
-
-현재 Git 커밋의 템플릿을 저장소 옆 `projects/` 아래 새 폴더로 복사한다. Godot 프로젝트는 기본 씬과 Web 내보내기 설정으로 시작한다. Phaser 프로젝트는 작동하는 유물 수집 샘플과 엔진별 도구로 시작하고, 새 이름을 npm 매니페스트와 잠금 파일에 적용한다. 두 프로젝트에 공통 Composition Skill이 포함된다. 생성된 Phaser 프로젝트에서는 `npm run setup:cloud`와 `npm run dev`를 사용한다.
-
-## 새 Codex Cloud 채팅
-
-저장된 `gamedev` 환경은 이 저장소의 `main`을 `/workspace/gamedev`에 연결한다. 환경 설정의 설치 단계 또는 새 작업공간의 첫 설정에서 아래 명령을 사용한다. Figma는 연결된 계정의 해당 프로젝트 파일 권한을 사용한다.
+## 설치와 검증
 
 ```sh
 cd /workspace/gamedev
 bash tools/setup-workspace.sh all
+bash tools/verify-workspace.sh all
 ```
 
-새 작업공간에서 Cloud 설치 단계가 아직 실행되지 않았다면 `AGENTS.md`의 초기화 절차에 따라 작업에 필요한 엔진을 준비한다. 게시된 설정을 선택한 새 채팅에서 `bash tools/verify-workspace.sh all`을 실행한다. Codex의 스킬 선택기에서 루트 `game-ui-composition`을 확인하고, `phaser4/`에서 `gamedev-playtest`와 엔진 스킬이 검색되는지 확인한다.
+- Godot은 고정된 4.7.2 안정 빌드와 단일 스레드 Web 템플릿을 사용한다. 설치 프로그램은 필요한 파일만 받아 체크섬을 확인한다. `verify-workspace.sh godot`은 Afterlight Web 빌드, 네이티브 검사와 Chromium의 네 가지 화면 크기 검사를 실행한다. 검증에 쓰는 Python 라이브러리와 Chromium은 `tools/setup-web-tests.sh`에서 준비한다. [Godot 버전과 체크섬](../tools/godot-release.json) · [Godot CI](../.github/workflows/godot-verify.yml)
+- Phaser는 `.nvmrc`와 `package-lock.json`을 사용한다. `verify-workspace.sh phaser4`는 Cloud 검증과 CI 공통으로 쓰는 `npm run verify`를 실행한다. `bash tools/setup-workspace.sh phaser4 --editors`는 선택형 편집기와 공식 Phaser 예제도 복구한다. [Phaser 제작 도구](../phaser4/docs/toolchain.md) · [Phaser CI](../.github/workflows/phaser-verify.yml)
+- `bash tools/verify-starters.sh godot` 또는 `bash tools/verify-starters.sh phaser4`로 새로 생성된 프로젝트를 확인한다. 엔진별 CI에서도 이 명령을 실행한다. 웹 출시 기준과 기록 방식은 [모바일 출시 검증](mobile-release.md)에 있다.
+
+## 새 게임과 예제
+
+```sh
+cd /workspace/gamedev
+bash tools/new-game.sh godot my-godot-game
+bash tools/new-game.sh phaser4 my-phaser-game
+bash tools/new-game.sh godot signal-relay --example
+bash tools/new-game.sh phaser4 relic-hunt --example
+```
+
+생성 명령은 현재 Git 커밋의 소스를 사용하고, 기본으로 저장소 옆 `projects/`에 결과를 만든다. 세 번째 인자로 다른 상위 폴더를 지정할 수 있다. 생성 후 해당 프로젝트의 `README.md`에서 설치·실행 명령을 확인한다.
+
+| 엔진 | 기본 시작점 | `--example` |
+| --- | --- | --- |
+| Godot | 기본 2D 씬, 고정 엔진 설치, 단일 스레드 Web 빌드 | Signal Relay의 터치·숫자 키, 시간 제한, 성공·실패·재시작 |
+| Phaser 4 | 반응형 캔버스, Phaser·TypeScript·Vite와 시작 화면 스모크 검사 | 유물 수집 게임의 조작·완료·재시작, 원본 에셋과 확장 도구 |
+
+[루트의 Afterlight UI 예제](../README.md) · [Phaser 유물 수집](../phaser4/README.md) · [공통 생성 명령](../tools/new-game.sh)
+
+## 공통 스킬 버전
+
+`game-ui-composition`의 [VERSION](../.agents/skills/game-ui-composition/VERSION)을 스킬과 함께 관리한다. 생성기는 스킬 본문과 버전 파일을 복사하고 새 게임의 `.agents/skills-lock.json`에 **스킬 버전**과 **Gamedev Git 커밋**을 남긴다. Godot 프로젝트에는 실무 스킬도, Phaser 프로젝트에는 해당 버전의 공식 스킬도 함께 들어간다.
+
+공통 절차를 수정할 때는 스킬과 VERSION을 한 커밋에서 바꾼다. 이미 만든 게임은 기록된 커밋과 최신 스킬을 비교한다. 새 절차를 적용할 때 본문과 VERSION을 반영하고 해당 게임의 잠금 기록을 갱신한다.

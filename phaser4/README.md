@@ -28,6 +28,7 @@ npm run setup:cloud -- --editors
 | `npm run assets:build` | ImageMagick과 FFmpeg로 아틀라스·이미지·오디오 생성 |
 | `npm run assets:check` | 원본, 라이선스, 런타임 파일 해시·용량 확인 |
 | `npm run lint` | Biome 검사 |
+| `npm run verify` | 린트, 빌드, 용량, 브라우저 전체 매트릭스, 확장 검증 |
 | `npm test` | 검증·빌드 후 개발·배포 Chromium 검사 |
 | `npm run test:browsers` | 배포 빌드의 Chromium·Firefox·WebKit, Android·iPhone 프로필 검사 |
 | `npm run build` | 타입 검사와 정적 배포용 `dist/` 생성 |
@@ -42,6 +43,6 @@ npm run setup:cloud -- --editors
 
 - `src/main.ts`가 Phaser 엔진과 화면을 부팅합니다. `src/MainScene.ts`에서 에셋 로딩과 게임 장면을 확인할 수 있습니다.
 - `assets/library/`에 UI, 던전, 플랫포머, 효과음, 징글, 파티클 샘플 팩이 있습니다. 선택 목록은 `assets/runtime.json`에 있고 런타임 파일은 `public/assets/sandbox/`에 생성됩니다.
-- `.agents/skills/`에 엔진과 같은 버전의 Phaser 공식 스킬 28개와 에셋·UI 구성·플레이테스트·릴리스용 프로젝트 스킬이 있습니다.
+- `.agents/skills/`에는 엔진과 같은 버전의 Phaser 공식 스킬 28개와 에셋·플레이테스트·릴리스 스킬이 있습니다. `game-ui-composition`은 Gamedev 저장소 루트 또는 생성한 게임의 `.agents/skills/`에서 찾습니다.
 - 유물 수집 게임의 UI 개편, Figma 대응, 전후 캡처와 재현 명령을 확인할 수 있습니다. [UI 파이프라인 적용 결과](docs/ui-pipeline/final-report.md)
 - [에셋 제작·라이선스](docs/assets.md), [편집 도구·플랫폼](docs/toolchain.md), [QA·배포](docs/quality.md)에서 작업 흐름을 확인할 수 있습니다.

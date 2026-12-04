@@ -35,7 +35,7 @@ sprite.setTintMode(Phaser.TintModes.FILL);           // sets mode separately
 
 ## Migrating from v3
 
-For detailed migration instructions, code conversion examples, removed APIs, and a full checklist, see the dedicated [v3 to v4 Migration Guide](../v3-to-v4-migration/SKILL.md).
+For detailed migration instructions, code conversion examples, removed APIs, and a full checklist, see the dedicated [v3 to v4 Migration Guide](../../v3-to-v4-migration/SKILL.md).
 
 ---
 

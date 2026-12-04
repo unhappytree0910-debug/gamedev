@@ -2,9 +2,14 @@
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-engine="${AFTERLIGHT_GODOT:-godot}"
-mkdir -p build/web/licenses
+engine="${AFTERLIGHT_GODOT:-$(python3 tools/install-godot.py)}"
+mkdir -p build/web
 : > build/.gdignore
 "$engine" --headless --editor --import --path .
 "$engine" --headless --path . --export-release Web build/web/index.html
-cp assets/fonts/licenses/*-OFL.txt build/web/licenses/
+shopt -s nullglob
+licenses=(assets/fonts/licenses/*-OFL.txt)
+if (( ${#licenses[@]} )); then
+    mkdir -p build/web/licenses
+    cp -- "${licenses[@]}" build/web/licenses/
+fi

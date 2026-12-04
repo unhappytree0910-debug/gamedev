@@ -11,6 +11,7 @@
     "dev": "vite --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "lint": "biome lint src tests checks scripts vite.config.ts playwright.config.ts playwright.extensions.config.ts",
+    "verify": "npm run lint && npm run build && npm run check:budget && npm run test:e2e && npm run test:extensions",
     "test": "npm run build && playwright test --project=development --project=production",
     "build": "npm run assets:check && npm run typecheck && vite build",
     "preview": "vite preview --host 127.0.0.1",

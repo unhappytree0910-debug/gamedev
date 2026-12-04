@@ -1,6 +1,6 @@
 # Gamedev
 
-Godot와 Phaser 4 프로젝트를 실행하는 Codex Cloud 작업공간이다. [공통 설치·검증과 새 프로젝트 생성](docs/workspace.md) · [Phaser 4 유물 수집 프로젝트](phaser4/README.md)
+Godot와 Phaser 4 프로젝트를 실행하는 Codex Cloud 작업공간이다. 새 **gamedev** Cloud 채팅은 `/workspace/gamedev`에서 시작한다. [새 채팅·설치·스타터 안내](docs/workspace.md) · [Phaser 4 유물 수집](phaser4/README.md) · [모바일 출시 검증](docs/mobile-release.md)
 
 ## Afterlight Godot UI/UX 파이프라인
 
@@ -20,6 +20,7 @@ godot --path .
 ## 스킬과 Figma 동기화
 
 - 저장소에서 시작한 Codex 대화의 스킬 선택기 또는 `$game-ui-composition`으로 UI 설계 절차를 적용한다. Codex `skills/list`에서 `repo` 범위와 활성 상태를 확인했다. [Composition Skill](.agents/skills/game-ui-composition/SKILL.md)
+- 씬, GDScript, 입력, 저장과 내보내기는 `$godot-game-development`에서 시작한다. [Godot 실무 스킬](.agents/skills/godot-game-development/SKILL.md)
 - 화면과 컴포넌트를 수정할 때 Figma의 관련 프레임과 `Afterlight` 변수를 읽고, 변경된 시각 토큰을 `ui/design_tokens.json`에 동기화한다. 입력, 레이아웃 적응과 데이터 상태는 네이티브 Godot 컴포넌트가 처리한다. [Figma 원본](https://www.figma.com/design/yj5yq098rjbwOH1h0WjGzr?node-id=7-76) · [구현 대응표](design/figma-map.md)
 - 다른 환경에서는 공식 Figma MCP에 로그인한 뒤 같은 파일의 접근 권한을 확인한다. 오프라인에서는 저장소의 토큰, 에셋, 캡처로 현재 구현을 실행할 수 있다. [Figma MCP 연결 안내](https://help.figma.com/hc/en-us/articles/32132100833559-Get-started-with-the-Figma-MCP-server)
 
@@ -42,10 +43,10 @@ python3 -m http.server --directory build/web 3000
 
 `build/web/`은 정적 웹 빌드다. `licenses/`를 포함해 제공한다. 배포 시 `.wasm`을 `application/wasm`으로 제공하는 서버를 사용한다.
 
-브라우저 검증에는 Chromium, Python의 Playwright와 Pillow를 사용한다. Cloud에서 Playwright 1.62.0, Pillow 13.0.0과 Chromium 156으로 실행했다. 아래 명령은 서빙 중인 웹 빌드의 포인터·키보드·터치 흐름을 확인하고 캡처를 저장한다. 캡처 후 ImageMagick으로 흑백, 블러, 축소본을 만들 수 있다.
+아래 명령은 고정된 Python 브라우저 도구를 준비하고, Web 빌드와 네이티브 검사, Chromium의 포인터·키보드·터치 검사까지 실행한다. GitHub CI도 같은 명령을 사용한다. 캡처 후 ImageMagick으로 흑백, 블러, 축소본을 만들 수 있다.
 
 ```sh
-python3 tools/verify-web.py
+bash tools/verify-workspace.sh godot
 bash tools/diagnose-layout.sh
 ```
 

@@ -3,9 +3,19 @@ name: Phaser verification
 on:
   push:
     branches: [main]
-    paths: ['phaser4/**', '.github/workflows/phaser-verify.yml']
+    paths:
+      - 'phaser4/**'
+      - 'templates/phaser4/**'
+      - '.agents/skills/game-ui-composition/**'
+      - '.github/workflows/phaser-verify.yml'
+      - 'tools/**'
   pull_request:
-    paths: ['phaser4/**', '.github/workflows/phaser-verify.yml']
+    paths:
+      - 'phaser4/**'
+      - 'templates/phaser4/**'
+      - '.agents/skills/game-ui-composition/**'
+      - '.github/workflows/phaser-verify.yml'
+      - 'tools/**'
   workflow_dispatch:
 
 permissions:
@@ -27,11 +37,9 @@ jobs:
           cache-dependency-path: phaser4/package-lock.json
       - run: npm ci --no-audit --no-fund
       - run: npx --no-install playwright install --with-deps chromium firefox webkit
-      - run: npm run lint
-      - run: npm run build
-      - run: npm run check:budget
-      - run: npm run test:e2e
-      - run: npm run test:extensions
+      - run: npm run verify
+      - run: bash tools/verify-starters.sh phaser4
+        working-directory: .
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: gamedev-web

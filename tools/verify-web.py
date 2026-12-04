@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 import argparse
+from contextlib import nullcontext
 from io import BytesIO
 from pathlib import Path
-import shutil
 from statistics import median
 from time import perf_counter
 
 from PIL import Image, ImageChops, ImageStat
 from playwright.sync_api import sync_playwright
+from web_test import CHROMIUM_ARGS, chromium_executable, serve_web
 
 
 ACCENT = (248, 196, 126)
@@ -148,23 +149,26 @@ def verify_narrow(browser, url, directory):
 
 def main():
     parser = argparse.ArgumentParser(description="Capture and verify the exported Afterlight UI in Chromium.")
-    parser.add_argument("--url", default="http://127.0.0.1:3000/")
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument("--url")
+    target.add_argument("--web-dir", type=Path)
     parser.add_argument("--output", type=Path, default=Path("evidence/generated"))
-    parser.add_argument("--chromium", default=shutil.which("chromium"))
+    parser.add_argument("--chromium", default=chromium_executable())
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    with sync_playwright() as playwright:
+    url_context = serve_web(args.web_dir) if args.web_dir else nullcontext(args.url or "http://127.0.0.1:3000/")
+    with url_context as url, sync_playwright() as playwright:
         browser = playwright.chromium.launch(
             executable_path=args.chromium,
-            args=["--disable-dev-shm-usage", "--enable-unsafe-swiftshader"],
+            args=CHROMIUM_ARGS,
         )
-        startup, frame_gap = verify_desktop(browser, args.url, args.output)
-        verify_touch(browser, args.url, args.output)
-        page, errors, _ = open_game(browser, args.url, 1024, 768)
+        startup, frame_gap = verify_desktop(browser, url, args.output)
+        verify_touch(browser, url, args.output)
+        page, errors, _ = open_game(browser, url, 1024, 768)
         snapshot(page, args.output, "medium")
         assert not errors, errors
         page.close()
-        verify_narrow(browser, args.url, args.output)
+        verify_narrow(browser, url, args.output)
         print("Afterlight Web: PASS (1440×900 keyboard, 390×844 touch, 1024×768 render, 320×667 scroll and touch)")
         print(f"Local startup {startup:.2f}s. Median browser animation-frame interval {frame_gap:.1f}ms (25 samples).")
 
