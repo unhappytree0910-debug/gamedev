@@ -31,4 +31,4 @@ cd /workspace/gamedev
 bash tools/setup-workspace.sh all
 ```
 
-게시된 설정을 선택한 새 채팅에서 `bash tools/verify-workspace.sh all`을 실행한다. Codex의 스킬 선택기에서 루트 `game-ui-composition`을 확인하고, `phaser4/`에서 `gamedev-playtest`와 엔진 스킬이 검색되는지 확인한다.
+새 작업공간에서 Cloud 설치 단계가 아직 실행되지 않았다면 `AGENTS.md`의 초기화 절차에 따라 작업에 필요한 엔진을 준비한다. 게시된 설정을 선택한 새 채팅에서 `bash tools/verify-workspace.sh all`을 실행한다. Codex의 스킬 선택기에서 루트 `game-ui-composition`을 확인하고, `phaser4/`에서 `gamedev-playtest`와 엔진 스킬이 검색되는지 확인한다.
