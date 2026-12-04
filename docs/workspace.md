@@ -47,6 +47,8 @@ bash tools/new-game.sh phaser4 relic-hunt --example
 
 [루트의 Afterlight UI 예제](../README.md) · [Phaser 유물 수집](../phaser4/README.md) · [공통 생성 명령](../tools/new-game.sh)
 
+Phaser 유물 수집 예제의 원본은 이전 `Phaser 4 개발 구성 점검` 작업의 `0abba47` 커밋이다.
+
 ## 공통 스킬 버전
 
 `game-ui-composition`의 [VERSION](../.agents/skills/game-ui-composition/VERSION)을 스킬과 함께 관리한다. 생성기는 스킬 본문과 버전 파일을 복사하고 새 게임의 `.agents/skills-lock.json`에 **스킬 버전**과 **Gamedev Git 커밋**을 남긴다. Godot 프로젝트에는 실무 스킬도, Phaser 프로젝트에는 해당 버전의 공식 스킬도 함께 들어간다.

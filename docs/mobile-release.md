@@ -30,3 +30,14 @@ node_bin=$(bash tools/install-phaser-node.sh)
 기준값은 390×844, DPR 1, 터치, 모션 감소가 설정된 헤드리스 Chromium에서 각각 새 브라우저 컨텍스트 5회로 수집한다. 로컬 HTTP는 응답을 압축하지 않는다. 첫 행동의 결과는 Godot에서 캔버스 픽셀 변화, Phaser에서 DOM 상태로 관측한다. 시간에는 자동화가 클릭을 보내고 결과를 확인하는 왕복이 포함된다. 프레임 간격은 첫 조작 후 두 번의 입력을 포함한 3초 구간에서 `requestAnimationFrame`으로 수집한다. 각 실행에서 완료와 재시작을 확인한다.
 
 Cloud 결과는 같은 예제에서 변경 전후를 비교할 때 사용한다. 실제 출시 기록에는 기기, OS/브라우저, 빌드, 성능 수치, 복귀·오디오 결과와 증거를 함께 남긴다. GitHub의 Godot CI는 웹 기능과 화면 캡처를 검증한다. 성능 및 실기기 결과는 출시 기록에 첨부한다.
+
+## 첫 Cloud 측정 기록
+
+2026년 12월 5일 KST에 [Gamedev 소스](https://github.com/unhappytree0910-debug/gamedev/commit/164de1a89352cbb98e1eacb17de47dc6cd79063b)를 사용해 각 예제를 5회 실행했다. 표는 실행별 수치의 중앙값이다. WebGL2 소프트웨어 렌더링과 Canvas 2D, 게임 진행 경로가 각각 달라 같은 예제의 재측정에 사용한다.
+
+| 빌드 | 첫 조작 관측 | 첫 조작까지 전송 | 프레임 간격 p95 | 완료·재시작 |
+| --- | ---: | ---: | ---: | ---: |
+| [Godot Signal Relay](benchmarks/mobile-godot-cloud.json) | 2.26초 | 37.99 MiB | 50.0 ms | 5/5 |
+| [Phaser 유물 수집](benchmarks/mobile-phaser4-cloud.json) | 0.81초 | 1.72 MiB | 16.8 ms | 5/5 |
+
+실기기 성능과 복귀·오디오 시험 결과는 미측정이다.

@@ -1,0 +1,67 @@
+{
+  "measured_at_utc": "2026-12-04T19:10:03+00:00",
+  "engine": "godot",
+  "build": "Signal Relay",
+  "browser": "Chromium 156.0.8078.79",
+  "renderer": "WebGL2 / SwiftShader",
+  "transport": "uncompressed loopback HTTP",
+  "profile": {
+    "width": 390,
+    "height": 844,
+    "dpr": 1,
+    "touch": true,
+    "network_throttling": false
+  },
+  "frame_sample_seconds": 3,
+  "completed_and_restarted_rounds": 5,
+  "median": {
+    "first_action_ms": 2260.5,
+    "input_observation_ms": 325.4,
+    "transfer_bytes_to_first_action": 39840597,
+    "frame_samples": 140,
+    "frame_gap_p95_ms": 50,
+    "frames_over_50_ms": 3
+  },
+  "runs": [
+    {
+      "first_action_ms": 2691.9,
+      "input_observation_ms": 325.4,
+      "transfer_bytes_to_first_action": 39840597,
+      "frame_samples": 133,
+      "frame_gap_p95_ms": 50,
+      "frames_over_50_ms": 2
+    },
+    {
+      "first_action_ms": 2260.5,
+      "input_observation_ms": 287.7,
+      "transfer_bytes_to_first_action": 39840597,
+      "frame_samples": 126,
+      "frame_gap_p95_ms": 50,
+      "frames_over_50_ms": 4
+    },
+    {
+      "first_action_ms": 2325.6,
+      "input_observation_ms": 395.7,
+      "transfer_bytes_to_first_action": 39840597,
+      "frame_samples": 141,
+      "frame_gap_p95_ms": 50,
+      "frames_over_50_ms": 3
+    },
+    {
+      "first_action_ms": 2034.2,
+      "input_observation_ms": 205.9,
+      "transfer_bytes_to_first_action": 39840597,
+      "frame_samples": 147,
+      "frame_gap_p95_ms": 33.4,
+      "frames_over_50_ms": 2
+    },
+    {
+      "first_action_ms": 1969.9,
+      "input_observation_ms": 349.3,
+      "transfer_bytes_to_first_action": 39840597,
+      "frame_samples": 140,
+      "frame_gap_p95_ms": 50,
+      "frames_over_50_ms": 3
+    }
+  ]
+}
