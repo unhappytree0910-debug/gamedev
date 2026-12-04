@@ -16,9 +16,12 @@ fi
 
 if [[ "$target" != godot ]]; then
     bash tools/setup-workspace.sh phaser4
+    node_bin=$(bash tools/install-phaser-node.sh)
+    export PATH="$node_bin:$PATH"
     cd phaser4
-    npm run lint --if-present
-    npm run typecheck --if-present
+    npm run lint
     npm run build
-    npm test
+    npm run check:budget
+    npm run test:e2e
+    npm run test:extensions
 fi

@@ -1,0 +1,4 @@
+Basic Platformer - Asset Pack [16x16] by Ariel Pinana
+Source and license declaration: https://ariel-pinana.itch.io/platformer-tileset-character-and-monsters
+Creative Commons Zero v1.0 Universal (CC0-1.0)
+https://creativecommons.org/publicdomain/zero/1.0/

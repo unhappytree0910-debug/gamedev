@@ -1,0 +1,58 @@
+[
+  {
+    "id": "ui-pack",
+    "author": "Kenney",
+    "page": "https://kenney.nl/assets/ui-pack",
+    "license": "CC0-1.0",
+    "archiveSha256": "a8a14a234911eb648c062622915c93e79e94e97cb7f9f375a70f6617f1174318",
+    "files": 165
+  },
+  {
+    "id": "tiny-dungeon",
+    "author": "Kenney",
+    "page": "https://kenney.nl/assets/tiny-dungeon",
+    "license": "CC0-1.0",
+    "archiveSha256": "c109438ab06f65fd80f9b2686a4cf9c7c11dc64444b47333ec71d602f8bb5fc7",
+    "files": 138
+  },
+  {
+    "id": "interface-sounds",
+    "author": "Kenney",
+    "page": "https://kenney.nl/assets/interface-sounds",
+    "license": "CC0-1.0",
+    "archiveSha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+    "files": 101
+  },
+  {
+    "id": "impact-sounds",
+    "author": "Kenney",
+    "page": "https://kenney.nl/assets/impact-sounds",
+    "license": "CC0-1.0",
+    "archiveSha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+    "files": 131
+  },
+  {
+    "id": "music-jingles",
+    "author": "Kenney",
+    "page": "https://kenney.nl/assets/music-jingles",
+    "license": "CC0-1.0",
+    "archiveSha256": "b729ba57959bd58793d2c5cafa348aaf2655d354f3da35ec4729e03ec77197b8",
+    "files": 86
+  },
+  {
+    "id": "particle-pack",
+    "author": "Kenney",
+    "page": "https://kenney.nl/assets/particle-pack",
+    "license": "CC0-1.0",
+    "archiveSha256": "b631d4b07f7002549fdcf155f01141ad482f79f3440e4e301eed49ce5f1d8958",
+    "files": 13
+  },
+  {
+    "id": "basic-platformer",
+    "author": "Ariel Pinana",
+    "page": "https://ariel-pinana.itch.io/platformer-tileset-character-and-monsters",
+    "license": "CC0-1.0",
+    "archiveSha256": "8939bb80813355b4b6c3fa34da4a7f5782b11c6ed47d0d2449531f8739d93ae9",
+    "files": 29
+  }
+]

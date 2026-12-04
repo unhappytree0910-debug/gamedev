@@ -37,6 +37,22 @@ if [[ ! -f "$stage/$skill" ]]; then
 fi
 if [[ "$1" == godot ]]; then
     sed -i "s/^config\/name=.*/config\/name=\"$2\"/" "$stage/project.godot"
+else
+    python3 - "$stage" "$2" <<'PY'
+from pathlib import Path
+import json
+import sys
+
+project = Path(sys.argv[1])
+name = sys.argv[2].lower()
+for file in ("package.json", "package-lock.json"):
+    path = project / file
+    manifest = json.loads(path.read_text())
+    manifest["name"] = name
+    if file == "package-lock.json":
+        manifest["packages"][""]["name"] = name
+    path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+PY
 fi
 
 mv -nT -- "$stage" "$destination"

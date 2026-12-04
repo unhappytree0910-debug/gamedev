@@ -1,8 +1,10 @@
-# Afterlight UI/UX 파이프라인
+# Gamedev
+
+Godot와 Phaser 4 프로젝트를 실행하는 Codex Cloud 작업공간이다. [공통 설치·검증과 새 프로젝트 생성](docs/workspace.md) · [Phaser 4 유물 수집 프로젝트](phaser4/README.md)
+
+## Afterlight Godot UI/UX 파이프라인
 
 Godot에서 탐사 경로를 고르고 브리핑을 열어 비행 기록에 등록하는 UI 검증 프로젝트다. 영어·한국어, 키보드·포인터·터치 입력, 기존 선택 유지, 모션 감소를 지원한다. 등록 상태는 실행 세션에 유지된다.
-
-Cloud에서 도구를 다시 설치하고 새 게임을 만들려면 [Gamedev 작업공간 안내](docs/workspace.md)를 사용한다.
 
 ## 실행
 

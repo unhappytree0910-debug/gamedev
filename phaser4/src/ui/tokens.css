@@ -1,0 +1,22 @@
+:root {
+  --ui-page: #151812;
+  --ui-panel: #23271c;
+  --ui-control: #302f24;
+  --ui-control-hover: #403c2c;
+  --ui-border: #615943;
+  --ui-ink: #f9edd4;
+  --ui-muted: #d1c5a9;
+  --ui-accent: #edb664;
+  --ui-accent-hover: #ffd298;
+  --ui-accent-ink: #21180d;
+  --ui-focus: #9ae2d9;
+  --ui-filled: #78cfc5;
+  --ui-track: #716950;
+  --ui-radius-panel: 14px;
+  --ui-radius-control: 8px;
+  --ui-touch: 44px;
+  --ui-layout-gap: 24px;
+  --ui-dialog-enter: 180ms;
+  --ui-dialog-offset: 8px;
+  --ui-spark: 275ms;
+}

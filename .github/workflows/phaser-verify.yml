@@ -1,0 +1,44 @@
+name: Phaser verification
+
+on:
+  push:
+    branches: [main]
+    paths: ['phaser4/**', '.github/workflows/phaser-verify.yml']
+  pull_request:
+    paths: ['phaser4/**', '.github/workflows/phaser-verify.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: phaser4
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: phaser4/.nvmrc
+          cache: npm
+          cache-dependency-path: phaser4/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps chromium firefox webkit
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run check:budget
+      - run: npm run test:e2e
+      - run: npm run test:extensions
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: gamedev-web
+          path: phaser4/dist/
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: failure()
+        with:
+          name: playwright-diagnostics
+          path: phaser4/test-results/
+          if-no-files-found: ignore

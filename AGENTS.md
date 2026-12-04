@@ -9,3 +9,7 @@
 ## Afterlight Godot 검증 프로젝트
 
 - [Figma Design](https://www.figma.com/design/yj5yq098rjbwOH1h0WjGzr), [Godot 실행](README.md), [에셋 매니페스트](assets/README.md), [탐사 디렉터리 설계 사례](.agents/skills/game-ui-composition/references/expedition-directory.md)를 사용한다. 일반 상태 전환은 Godot Theme와 Tween을 재사용한다.
+
+## Phaser 4 유물 수집 프로젝트
+
+- 작업 위치는 `phaser4/`다. [Phaser 프로젝트 지침](phaser4/AGENTS.md), 원본 잠금 파일, 현행 Phaser 공식 스킬과 브라우저 검증을 사용한다.

@@ -1,0 +1,16 @@
+Game sandbox assets
+
+Kenney, CC0 1.0 Universal
+Tiny Dungeon: https://kenney.nl/assets/tiny-dungeon
+Particle Pack: https://kenney.nl/assets/particle-pack
+Interface Sounds: https://kenney.nl/assets/interface-sounds
+Music Jingles: https://kenney.nl/assets/music-jingles
+CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Noto Sans KR Variable, SIL Open Font License 1.1
+https://fonts.google.com/noto/specimen/Noto+Sans+KR
+Distribution source: https://fontsource.org/fonts/noto-sans-kr
+See noto-sans-kr-OFL.txt.
+
+Relic Hunt ruins backdrop
+Original environment art generated for this project with OpenAI ImageGen.
