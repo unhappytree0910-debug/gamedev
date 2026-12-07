@@ -52,6 +52,8 @@ bash tools/new-game.sh phaser4 relic-hunt --example
 
 생성 명령은 현재 Git 커밋의 소스를 사용하고, 기본으로 저장소 옆 `projects/`에 결과를 만든다. 세 번째 인자로 다른 상위 폴더를 지정할 수 있다. 생성 후 해당 프로젝트의 `README.md`에서 설치·실행 명령을 확인한다.
 
+Godot과 Phaser 프로젝트에는 [아트 방향서](../templates/design/design/art-direction.md)와 [대표 장면 검토 양식](../templates/design/design/representative-scene.md)이 들어간다. 핵심 플레이가 정해지면 색·글꼴·캐릭터 크기·UI의 시선 우선순위를 적고, 실제 게임 크기의 대표 화면으로 판단한다. [Afterlight 작성 예시](../design/representative-scene-example.md)
+
 | 엔진 | 기본 시작점 | `--example` |
 | --- | --- | --- |
 | Godot | 기본 2D 씬, 고정 엔진 설치, 단일 스레드 Web 빌드 | Signal Relay의 터치·숫자 키, 시간 제한, 성공·실패·재시작 |

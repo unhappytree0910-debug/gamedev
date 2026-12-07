@@ -58,6 +58,7 @@ fi
 
 stage=$(mktemp -d "$projects_dir/.gamedev-new-XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
+git -C "$root" archive "$revision:templates/design" | tar -xf - -C "$stage"
 git -C "$root" archive "$revision:$tree" | tar -xf - -C "$stage"
 
 shared_skill=.agents/skills/game-ui-composition
