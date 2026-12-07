@@ -29,3 +29,21 @@ jobs:
           name: godot-browser-evidence
           path: evidence/generated/
           if-no-files-found: ignore
+
+  pixel-starter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff # v6
+        with:
+          version: '0.13.9'
+          enable-cache: false
+      - run: sudo apt-get update && sudo apt-get install -y xvfb xauth imagemagick libgl1 libgl1-mesa-dri
+      - run: bash tools/verify-starters.sh godot-pixel
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: pixel-starter-evidence
+          path: evidence/generated/pixel-starter/
+          if-no-files-found: ignore

@@ -1,0 +1,6 @@
+# Godot 픽셀 게임 작업 지침
+
+- 새 작업은 이 프로젝트의 `project.godot`을 기준으로 시작한다. [공통 픽셀아트 하네스 스킬](.agents/skills/godot-pixel-harness/SKILL.md)과 [개발 안내](README.md)를 따른다.
+- 씬·입력·저장에는 [Godot 개발 스킬](.agents/skills/godot-game-development/SKILL.md), 플레이어 화면에는 [UI 작업 스킬](.agents/skills/game-ui-composition/SKILL.md)을 사용한다.
+- 테스트용 캐릭터와 장면을 새 게임의 첫 플레이 가능한 흐름으로 교체한다. 편집 원본과 생성 자산을 함께 버전 관리하고, 실제 씬을 실행해 입력에서 결과까지 검증한다. 시각 기준 갱신은 렌더 차이 확인 후 진행한다.
+- 변경한 범위에 맞춰 `make test`, `make visual`, `make verify`를 사용한다. Steam 실기기와 자동 검사에서 확인한 항목을 기록한다.

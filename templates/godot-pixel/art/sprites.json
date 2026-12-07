@@ -1,0 +1,13 @@
+{
+  "sprites": [
+    {
+      "id": "probe",
+      "source": "probe.aseprite",
+      "size": [16, 16],
+      "pivot": [8, 14],
+      "planted": ["idle"],
+      "sockets": {"hand": [12, 8]},
+      "clips": ["idle", "strike"]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+name: Pixel game verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff # v6
+        with:
+          version: '0.13.9'
+      - run: sudo apt-get update && sudo apt-get install -y xvfb xauth imagemagick libgl1 libgl1-mesa-dri
+      - run: make setup
+      - run: make verify
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: render-evidence
+          path: build/evidence
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: windows-test-build
+          path: build/windows/game.exe
+
+  windows:
+    needs: verify
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: windows-test-build
+      - name: Run exported game
+        shell: pwsh
+        run: |
+          $game = Start-Process -FilePath .\game.exe -PassThru -ArgumentList @(
+            '--headless', '--log-file', 'smoke.log', '--', '--harness-smoke')
+          if (-not $game.WaitForExit(30000)) {
+            $game.Kill()
+            throw 'Game smoke test timed out'
+          }
+          $game.Refresh()
+          Get-Content -LiteralPath smoke.log
+          if ($game.ExitCode -ne 0 -or -not (Select-String -LiteralPath smoke.log -SimpleMatch 'Starter smoke passed:')) {
+            throw "Game smoke test exited with code $($game.ExitCode)"
+          }

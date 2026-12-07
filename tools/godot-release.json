@@ -16,5 +16,19 @@
       "last_byte": 1063755633,
       "sha256": "d3ee2f08cef0cf3cf6678a6355a92a8db48ccdd35cbd2e8bfd5f0e8a0b4032a0"
     }
+  ],
+  "desktop_templates": [
+    {
+      "name": "linux_release.x86_64",
+      "first_byte": 834960598,
+      "last_byte": 863271833,
+      "sha256": "d9f79ab89b5ae369aeed11c6052d402e8218cd503bf85b4a235f9c30c46a7c63"
+    },
+    {
+      "name": "windows_release_x86_64.exe",
+      "first_byte": 1243455716,
+      "last_byte": 1281346115,
+      "sha256": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562"
+    }
   ]
 }

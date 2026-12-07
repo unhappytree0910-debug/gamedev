@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Install the pinned Godot editor and single-threaded Web export templates."""
+"""Install the pinned Godot editor and export templates for a selected target."""
 
+import argparse
 import hashlib
 import json
 import os
@@ -82,9 +83,9 @@ def fetch_range(url, first, last, archive_length):
         return data
 
 
-def ensure_web_templates():
+def ensure_templates(entries):
     template_dir = DATA_HOME / "godot" / "export_templates" / f"{VERSION}.stable"
-    needed = [entry for entry in LOCK["web_templates"]
+    needed = [entry for entry in entries
               if not has_digest(template_dir / entry["name"], entry["sha256"])]
     if not needed:
         return
@@ -94,9 +95,9 @@ def ensure_web_templates():
     directory_offset = archive_length - 65557
     url = f"https://downloads.godotengine.org/?version={VERSION}&flavor=stable&slug=export_templates.tpz"
     template_dir.mkdir(parents=True, exist_ok=True)
-    print(f"Downloading {len(needed)} pinned Godot Web templates", file=sys.stderr)
+    print(f"Downloading {len(needed)} pinned Godot export templates", file=sys.stderr)
     with tempfile.TemporaryDirectory(dir=template_dir) as work:
-        archive = Path(work) / "web-entries.tpz"
+        archive = Path(work) / "entries.tpz"
         with archive.open("wb") as output:
             output.seek(directory_offset)
             output.write(fetch_range(url, directory_offset, archive_length - 1, archive_length))
@@ -115,13 +116,19 @@ def ensure_web_templates():
                     shutil.copyfileobj(source, target)
                 if not has_digest(staged, entry["sha256"]):
                     raise RuntimeError(f"Godot template checksum mismatch for {name}")
+                if name.endswith(".x86_64"):
+                    staged.chmod(0o755)
                 staged.replace(template_dir / name)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--target", choices=("web","desktop","editor"), default="web")
+    args = parser.parse_args()
     try:
         engine = ensure_editor()
-        ensure_web_templates()
+        if args.target != "editor":
+            ensure_templates(LOCK[f"{args.target}_templates"])
         print(engine)
     except (OSError, RuntimeError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
         sys.exit(f"Godot setup: {error}")

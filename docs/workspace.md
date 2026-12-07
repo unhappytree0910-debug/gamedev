@@ -33,6 +33,7 @@ bash tools/verify-workspace.sh all
 ```sh
 cd /workspace/gamedev
 bash tools/new-game.sh godot my-godot-game
+bash tools/new-game.sh godot my-pixel-game --pixel
 bash tools/new-game.sh phaser4 my-phaser-game
 bash tools/new-game.sh godot signal-relay --example
 bash tools/new-game.sh phaser4 relic-hunt --example
@@ -45,6 +46,8 @@ bash tools/new-game.sh phaser4 relic-hunt --example
 | Godot | 기본 2D 씬, 고정 엔진 설치, 단일 스레드 Web 빌드 | Signal Relay의 터치·숫자 키, 시간 제한, 성공·실패·재시작 |
 | Phaser 4 | 반응형 캔버스, Phaser·TypeScript·Vite와 시작 화면 스모크 검사 | 유물 수집 게임의 조작·완료·재시작, 원본 에셋과 확장 도구 |
 
+Godot의 `--pixel`은 Steam을 목표로 하는 2D 픽셀 프로젝트용이다. 별도 게임 폴더에 편집 가능한 스프라이트 예제, 아트 검사, 고정 틱 렌더 기준, 패드·저장 스모크 테스트, Windows·Linux 출시 프리셋과 CI를 만든다. 생성된 폴더에서 `make setup`과 `make verify`를 실행한다. 공통 저장소에서 생성 경로를 점검하려면 `bash tools/verify-starters.sh godot-pixel`을 사용한다. [픽셀 스타터 안내](../templates/godot-pixel/README.md)
+
 [루트의 Afterlight UI 예제](../README.md) · [Phaser 유물 수집](../phaser4/README.md) · [공통 생성 명령](../tools/new-game.sh)
 
 Phaser 유물 수집 예제의 원본은 이전 `Phaser 4 개발 구성 점검` 작업의 `0abba47` 커밋이다.
@@ -54,3 +57,5 @@ Phaser 유물 수집 예제의 원본은 이전 `Phaser 4 개발 구성 점검` 
 `game-ui-composition`의 [VERSION](../.agents/skills/game-ui-composition/VERSION)을 스킬과 함께 관리한다. 생성기는 스킬 본문과 버전 파일을 복사하고 새 게임의 `.agents/skills-lock.json`에 **스킬 버전**과 **Gamedev Git 커밋**을 남긴다. Godot 프로젝트에는 실무 스킬도, Phaser 프로젝트에는 해당 버전의 공식 스킬도 함께 들어간다.
 
 공통 절차를 수정할 때는 스킬과 VERSION을 한 커밋에서 바꾼다. 이미 만든 게임은 기록된 커밋과 최신 스킬을 비교한다. 새 절차를 적용할 때 본문과 VERSION을 반영하고 해당 게임의 잠금 기록을 갱신한다.
+
+픽셀 스타터에는 `godot-pixel-harness`의 스킬과 버전도 포함하며, 같은 잠금 파일에 원본 커밋을 기록한다.

@@ -4,7 +4,7 @@ set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 
 usage() {
-    printf 'Usage: %s godot|phaser4 game-name [projects-directory] [--example]\n' "$0" >&2
+    printf 'Usage: %s godot|phaser4 game-name [projects-directory] [--example|--pixel]\n' "$0" >&2
     exit 2
 }
 
@@ -22,6 +22,10 @@ for argument in "$@"; do
         --example)
             [[ "$variant" == starter ]] || usage
             variant=example
+            ;;
+        --pixel)
+            [[ "$variant" == starter && "$engine" == godot ]] || usage
+            variant=pixel
             ;;
         -*) usage ;;
         *)
@@ -59,14 +63,18 @@ git -C "$root" archive "$revision:$tree" | tar -xf - -C "$stage"
 shared_skill=.agents/skills/game-ui-composition
 git -C "$root" archive "$revision" "$shared_skill/SKILL.md" "$shared_skill/VERSION" | tar -xf - -C "$stage"
 skill_version=$(<"$stage/$shared_skill/VERSION")
-printf '{\n  "gamedev_commit": "%s",\n  "skills": { "game-ui-composition": "%s" }\n}\n' \
-    "$revision" "$skill_version" > "$stage/.agents/skills-lock.json"
+pixel_skill_version=
 
 if [[ "$engine" == godot ]]; then
     git -C "$root" archive "$revision" .agents/skills/godot-game-development \
         tools/install-godot.py tools/godot-release.json tools/build-web.sh | tar -xf - -C "$stage"
     if [[ "$variant" == example ]]; then
         git -C "$root" archive "$revision:templates/godot-relay" | tar -xf - -C "$stage"
+    elif [[ "$variant" == pixel ]]; then
+        pixel_skill=.agents/skills/godot-pixel-harness
+        git -C "$root" archive "$revision:templates/godot-pixel" | tar -xf - -C "$stage"
+        git -C "$root" archive "$revision" "$pixel_skill" | tar -xf - -C "$stage"
+        pixel_skill_version=$(<"$stage/$pixel_skill/VERSION")
     fi
     sed -i "s/^config\/name=.*/config\/name=\"$game_name\"/" "$stage/project.godot"
 else
@@ -93,6 +101,19 @@ for file in ("package.json", "package-lock.json"):
     path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
 PY
 fi
+
+python3 - "$stage" "$revision" "$skill_version" "$pixel_skill_version" <<'PY'
+from pathlib import Path
+import json
+import sys
+
+project, revision, ui, pixel = sys.argv[1:]
+skills = {"game-ui-composition": ui}
+if pixel:
+    skills["godot-pixel-harness"] = pixel
+lock = {"gamedev_commit": revision, "skills": skills}
+(Path(project) / ".agents/skills-lock.json").write_text(json.dumps(lock, indent=2) + "\n")
+PY
 
 mv -nT -- "$stage" "$destination"
 if [[ -d "$stage" ]]; then

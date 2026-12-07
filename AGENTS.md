@@ -6,6 +6,7 @@
 - 기존 컴포넌트, 사용자 변경 사항과 검증 흐름을 보존한다. 서로 충돌하는 규칙은 호환성, 렌더링 결과, 유지보수 비용으로 비교하고 채택 근거를 [체크포인트](design/checkpoints.md)에 적는다.
 - 설치, 검증, 새 게임 생성과 공통 스킬 버전 관리는 [작업공간 안내](docs/workspace.md)를 따른다. 각 프로젝트의 잠금 파일, 버전 및 자동 검증을 소스와 함께 보관한다. 테스트 자산은 배포 빌드에서 제외한다.
 - 새 Cloud 체크아웃에 필요한 도구가 준비되지 않은 경우 저장소 루트에서 `bash tools/setup-workspace.sh godot` 또는 `bash tools/setup-workspace.sh phaser4`를 먼저 실행한다. 두 엔진을 함께 준비하거나 검증하는 작업에는 `all`을 사용한다.
+- 새 Steam용 2D 픽셀아트 프로젝트는 [godot-pixel-harness](.agents/skills/godot-pixel-harness/SKILL.md)의 `new-game.sh godot 이름 --pixel`로 별도 폴더에 만든다. 생성한 프로젝트에서 검증한다.
 
 ## Afterlight Godot 검증 프로젝트
 

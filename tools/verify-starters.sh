@@ -3,14 +3,24 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 root=$PWD
-if [[ "$#" != 1 || ( "$1" != godot && "$1" != phaser4 ) ]]; then
-    printf 'Usage: %s godot|phaser4\n' "$0" >&2
+if [[ "$#" != 1 || ( "$1" != godot && "$1" != godot-pixel && "$1" != phaser4 ) ]]; then
+    printf 'Usage: %s godot|godot-pixel|phaser4\n' "$0" >&2
     exit 2
 fi
 engine_type=$1
 
 projects=$(mktemp -d)
 trap 'rm -rf -- "$projects"' EXIT
+if [[ "$engine_type" == godot-pixel ]]; then
+    pixel=$(bash tools/new-game.sh godot PixelStarterCheck "$projects" --pixel)
+    status=0
+    (cd "$pixel" && make setup && make verify) || status=$?
+    if [[ -d "$pixel/build/evidence" ]]; then
+        mkdir -p evidence/generated/pixel-starter
+        cp -a "$pixel/build/evidence/." evidence/generated/pixel-starter/
+    fi
+    exit "$status"
+fi
 starter=$(bash tools/new-game.sh "$engine_type" StarterCheck "$projects")
 example=$(bash tools/new-game.sh "$engine_type" ExampleCheck "$projects" --example)
 
