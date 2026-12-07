@@ -10,3 +10,10 @@ description: Scaffold and verify new Godot 4 projects for 2D pixel-art desktop a
 3. 승인한 스프라이트 자세를 고정 캔버스, 팔레트와 발 피벗의 기준으로 삼는다. 방향별 모션은 한 스트립에서 작업한다. 편집본의 태그와 피벗·소켓은 `art/sprites.json`으로 확인하며 `make art`를 사용한다. 실루엣, 발 고정과 개별 타격 포즈를 게임 크기로 재생해 검토한다.
 4. `make visual`로 준비·적중·회수 구간과 두 화면 크기를 검사한다. 기준 이미지가 달라진 경우 실제 화면과 차이 이미지를 확인한 뒤 의도한 변경에 한해 `make visual-update`를 실행한다. 씬별 VFX는 동일한 월드 좌표와 카메라 투영을 사용한다. UI 가독성은 게임의 실제 UI와 목표 화면에서 별도로 검증한다.
 5. `make verify`에서 자동 테스트·네이티브 빌드와 실행을 확인한다. 패드 연결, Steam Deck 실제 화면과 절전, Steam 비공개 브랜치 설치는 실제 대상으로 확인한다. 테스트에 사용한 렌더러·해상도·플랫폼과 남은 실기기 검증을 함께 적는다.
+
+## 에셋 유형별 생성
+
+- 2D 픽셀 스프라이트·타일·VFX 요청에는 [`$pixel-asset-foundry`](../pixel-asset-foundry/SKILL.md)를 우선 호출한다. Pixelbolt는 절차형 JSON 레시피 제작에 사용한다.
+- 비픽셀 일러스트·배경·포트레이트·고해상도 UI 요청에는 `generate_gpt_image26.py --mode hq-direct`로 최고 품질 원화를 요청하고 응답 PNG를 후처리 없이 저장한다.
+
+Godot 픽셀 아틀라스는 Import에서 무손실 압축과 밉맵 끔을 확인하고, 해당 CanvasItem은 `TEXTURE_FILTER_NEAREST`를 지정한다. 비픽셀 원화의 CanvasItem은 `TEXTURE_FILTER_LINEAR`를 사용한다.

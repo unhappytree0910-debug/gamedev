@@ -13,3 +13,10 @@ description: Implement and verify gameplay in Godot 4 and GDScript. Use for scen
 6. 첫 플레이에서 조작, 목표, 성공 또는 실패, 재시작을 이어서 실행한다. 변경한 규칙·입력·저장 상태에 맞춰 테스트를 고른다. 화면 설계는 `game-ui-composition`, 검증 명령은 프로젝트의 `AGENTS.md`와 실행 문서를 따른다.
 
 [Godot 입력 이벤트](https://docs.godotengine.org/en/stable/tutorials/inputs/inputevent.html) · [저장 데이터](https://docs.godotengine.org/en/stable/tutorials/io/saving_games.html) · [Web 내보내기](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html)
+
+## 에셋 유형별 생성
+
+- 2D 픽셀 스프라이트·타일·VFX 요청에는 [`$pixel-asset-foundry`](../pixel-asset-foundry/SKILL.md)를 우선 호출한다. Pixelbolt는 절차형 JSON 레시피 제작에 사용한다.
+- 비픽셀 일러스트·배경·포트레이트·고해상도 UI 요청에는 `generate_gpt_image26.py --mode hq-direct`로 최고 품질 원화를 요청하고 응답 PNG를 후처리 없이 저장한다.
+
+Godot 픽셀 아틀라스는 Import에서 무손실 압축과 밉맵 끔을 확인하고, 해당 CanvasItem은 `TEXTURE_FILTER_NEAREST`를 지정한다. 비픽셀 원화의 CanvasItem은 `TEXTURE_FILTER_LINEAR`를 사용한다.

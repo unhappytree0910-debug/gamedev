@@ -10,5 +10,7 @@
 
 ## 게임 UI 작업
 
-- 시각 변경은 `$game-ui-composition`을 사용한다. 픽셀 스프라이트·타일·VFX에는 하네스의 `$pixelbolt-pixel-art` 스킬을 우선 호출한다.
+- 시각 변경은 `$game-ui-composition`을 사용한다.
+- 2D 픽셀 스프라이트·타일·VFX 요청에는 [`$pixel-asset-foundry`](../.agents/skills/pixel-asset-foundry/SKILL.md)를 우선 호출한다. Pixelbolt는 절차형 JSON 레시피 제작에 사용한다.
+- 비픽셀 일러스트·배경·포트레이트·고해상도 UI 요청에는 `generate_gpt_image26.py --mode hq-direct`로 최고 품질 원화를 요청하고 응답 PNG를 후처리 없이 저장한다.
 - DOM 입력과 HUD를 쓰는 경우 키보드·터치·포커스를 같은 게임 상태에 연결한다. 기존 렌더러와 런타임 의존성을 우선 재사용한다.

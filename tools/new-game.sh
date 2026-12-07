@@ -57,8 +57,11 @@ git -C "$root" archive "$revision:templates/design" | tar -xf - -C "$stage"
 git -C "$root" archive "$revision:$tree" | tar -xf - -C "$stage"
 
 shared_skill=.agents/skills/game-ui-composition
-git -C "$root" archive "$revision" "$shared_skill/SKILL.md" "$shared_skill/VERSION" | tar -xf - -C "$stage"
+foundry_skill=.agents/skills/pixel-asset-foundry
+git -C "$root" archive "$revision" "$shared_skill/SKILL.md" "$shared_skill/VERSION" \
+    "$foundry_skill" assets/raw/.gdignore | tar -xf - -C "$stage"
 skill_version=$(<"$stage/$shared_skill/VERSION")
+foundry_version=$(<"$stage/$foundry_skill/VERSION")
 pixel_skill_version=
 
 if [[ "$engine" == godot ]]; then
@@ -97,13 +100,13 @@ for file in ("package.json", "package-lock.json"):
 PY
 fi
 
-python3 - "$stage" "$revision" "$skill_version" "$pixel_skill_version" <<'PY'
+python3 - "$stage" "$revision" "$skill_version" "$pixel_skill_version" "$foundry_version" <<'PY'
 from pathlib import Path
 import json
 import sys
 
-project, revision, ui, pixel = sys.argv[1:]
-skills = {"game-ui-composition": ui}
+project, revision, ui, pixel, foundry = sys.argv[1:]
+skills = {"game-ui-composition": ui, "pixel-asset-foundry": foundry}
 if pixel:
     skills["godot-pixel-harness"] = pixel
 lock = {"gamedev_commit": revision, "skills": skills}

@@ -19,3 +19,8 @@ bash tools/install-workflow-skills.sh
 ```
 
 설치 파일은 이 저장소에 포함되어 있다. 같은 내용을 다시 설치하면 기존 파일을 재사용하고, 파일 내용이 다르면 기존 설치를 보존한다. [번들 원본과 변경 사항](../tools/workflow-skills/SOURCES.md)
+
+## 에셋 유형별 생성
+
+- 2D 픽셀 스프라이트·타일·VFX 요청에는 [`$pixel-asset-foundry`](../.agents/skills/pixel-asset-foundry/SKILL.md)를 우선 호출한다. Pixelbolt는 절차형 JSON 레시피 제작에 사용한다.
+- 비픽셀 일러스트·배경·포트레이트·고해상도 UI 요청에는 `generate_gpt_image26.py --mode hq-direct`로 최고 품질 원화를 요청하고 응답 PNG를 후처리 없이 저장한다.
