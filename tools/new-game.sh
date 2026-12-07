@@ -56,32 +56,29 @@ trap 'rm -rf -- "$stage"' EXIT
 git -C "$root" archive "$revision:templates/design" | tar -xf - -C "$stage"
 git -C "$root" archive "$revision:$tree" | tar -xf - -C "$stage"
 
-shared_skill=.agents/skills/game-ui-composition
-foundry_skill=.agents/skills/pixel-asset-foundry
-git -C "$root" archive "$revision" "$shared_skill/SKILL.md" "$shared_skill/VERSION" \
-    "$foundry_skill" assets/raw/.gdignore | tar -xf - -C "$stage"
-skill_version=$(<"$stage/$shared_skill/VERSION")
-foundry_version=$(<"$stage/$foundry_skill/VERSION")
-pixel_skill_version=
+skills=(game-ui-composition pixel-asset-foundry gamedev-assets gamedev-playtest gamedev-release)
+if [[ "$engine" == godot ]]; then
+    skills+=(godot-game-development godot4-gdscript-guardrails godot-scene-resource-safety
+        godot-headless-playtest godot-audio godot-input-viewport godot-vfx-shaders godot-data-save)
+fi
+if [[ "$variant" == pixel ]]; then
+    skills+=(godot-pixel-harness)
+fi
+skill_paths=("${skills[@]/#/.agents/skills/}")
+git -C "$root" archive "$revision" "${skill_paths[@]}" assets/raw/.gdignore | tar -xf - -C "$stage"
 
 if [[ "$engine" == godot ]]; then
-    git -C "$root" archive "$revision" .agents/skills/godot-game-development \
+    git -C "$root" archive "$revision" \
         tools/install-godot.py tools/godot-release.json tools/build-web.sh | tar -xf - -C "$stage"
     if [[ "$variant" == pixel ]]; then
-        pixel_skill=.agents/skills/godot-pixel-harness
         git -C "$root" archive "$revision:templates/godot-pixel" | tar -xf - -C "$stage"
-        git -C "$root" archive "$revision" "$pixel_skill" | tar -xf - -C "$stage"
-        pixel_skill_version=$(<"$stage/$pixel_skill/VERSION")
     else
         git -C "$root" archive "$revision" main.tscn src/smoke.gd src/smoke.gd.uid | tar -xf - -C "$stage"
     fi
     sed -i "s/^config\/name=.*/config\/name=\"$game_name\"/" "$stage/project.godot"
 else
     phaser_files=(phaser4/.nvmrc phaser4/.gitignore phaser4/tsconfig.json phaser4/vite.config.ts
-        phaser4/index.html phaser4/src)
-    for skill in $(git -C "$root" ls-tree --name-only "$revision:phaser4/.agents/skills"); do
-        [[ "$skill" == gamedev-* ]] || phaser_files+=("phaser4/.agents/skills/$skill")
-    done
+        phaser4/index.html phaser4/src phaser4/.agents/skills)
     git -C "$root" archive "$revision" "${phaser_files[@]}" | tar -xf - -C "$stage" --strip-components=1
     python3 - "$stage" "$game_name" <<'PY'
 from pathlib import Path
@@ -100,15 +97,14 @@ for file in ("package.json", "package-lock.json"):
 PY
 fi
 
-python3 - "$stage" "$revision" "$skill_version" "$pixel_skill_version" "$foundry_version" <<'PY'
+python3 - "$stage" "$revision" "${skills[@]}" <<'PY'
 from pathlib import Path
 import json
 import sys
 
-project, revision, ui, pixel, foundry = sys.argv[1:]
-skills = {"game-ui-composition": ui, "pixel-asset-foundry": foundry}
-if pixel:
-    skills["godot-pixel-harness"] = pixel
+project, revision, *names = sys.argv[1:]
+skills_dir = Path(project) / ".agents" / "skills"
+skills = {name: (skills_dir / name / "VERSION").read_text().strip() for name in names}
 lock = {"gamedev_commit": revision, "skills": skills}
 (Path(project) / ".agents/skills-lock.json").write_text(json.dumps(lock, indent=2) + "\n")
 PY

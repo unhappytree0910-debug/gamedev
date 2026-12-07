@@ -8,6 +8,7 @@ on:
       - 'templates/phaser4/**'
       - 'templates/design/**'
       - '.agents/skills/game-ui-composition/**'
+      - '.agents/skills/gamedev-*/**'
       - '.github/workflows/phaser-verify.yml'
       - 'tools/**'
   pull_request:
@@ -16,6 +17,7 @@ on:
       - 'templates/phaser4/**'
       - 'templates/design/**'
       - '.agents/skills/game-ui-composition/**'
+      - '.agents/skills/gamedev-*/**'
       - '.github/workflows/phaser-verify.yml'
       - 'tools/**'
   workflow_dispatch:

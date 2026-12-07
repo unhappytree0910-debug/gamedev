@@ -1,4 +1,6 @@
-# 기획과 세션 인수인계 스킬
+# 게임 개발 워크플로 스킬
+
+## 기획과 세션 인수인계
 
 Codex 프롬프트에 스킬 이름을 넣어 직접 호출한다. 각 단계가 필요할 때 쓴다.
 
@@ -24,3 +26,20 @@ bash tools/install-workflow-skills.sh
 
 - 2D 픽셀 스프라이트·타일·VFX 요청에는 [`$pixel-asset-foundry`](../.agents/skills/pixel-asset-foundry/SKILL.md)를 우선 호출한다. Pixelbolt는 절차형 JSON 레시피 제작에 사용한다.
 - 비픽셀 일러스트·배경·포트레이트·고해상도 UI 요청에는 `generate_gpt_image26.py --mode hq-direct`로 최고 품질 원화를 요청하고 응답 PNG를 후처리 없이 저장한다.
+
+## 엔진 공통과 Godot 실행 기준
+
+공통 스킬은 Godot과 Phaser 스타터에 모두 복사한다. Godot 전용 스킬은 Godot 스타터에서 사용하며, Phaser API는 Phaser 릴리스에 맞는 공식 스킬에서 확인한다.
+
+| 스킬 | 호출 시점 |
+| --- | --- |
+| [gamedev-assets](../.agents/skills/gamedev-assets/SKILL.md) | 에셋 반입, 라이선스, 런타임 패키징 |
+| [gamedev-playtest](../.agents/skills/gamedev-playtest/SKILL.md) | 대표 플레이, 입력과 플랫폼별 QA |
+| [gamedev-release](../.agents/skills/gamedev-release/SKILL.md) | 배포 빌드 승인, 게시와 롤백 |
+| [godot4-gdscript-guardrails](../.agents/skills/godot4-gdscript-guardrails/SKILL.md) | GDScript 타입·문법·Godot 4 API |
+| [godot-scene-resource-safety](../.agents/skills/godot-scene-resource-safety/SKILL.md) | 씬·리소스 직렬화, ID·UID 참조 |
+| [godot-headless-playtest](../.agents/skills/godot-headless-playtest/SKILL.md) | Godot 파싱·임포트·자동 시뮬레이션과 로그 |
+| [godot-audio](../.agents/skills/godot-audio/SKILL.md) | 오디오 버스·믹싱·재생 풀 |
+| [godot-input-viewport](../.agents/skills/godot-input-viewport/SKILL.md) | 입력 매핑·뷰포트·카메라 |
+| [godot-vfx-shaders](../.agents/skills/godot-vfx-shaders/SKILL.md) | 적중 연출·파티클·CanvasItem 셰이더 |
+| [godot-data-save](../.agents/skills/godot-data-save/SKILL.md) | 밸런스 Resource·저장 검증·마이그레이션 |

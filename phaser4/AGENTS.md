@@ -5,7 +5,6 @@
 - 엔진 진입점은 `src/main.ts`다. 스모크 씬은 엔진 부팅과 입력 반응을 확인한다. 새 게임에서는 규칙과 렌더링을 분리한다.
 - 기능 참고용 Phaser 공식 예제는 .tooling/references/phaser-examples/public/src에 있다. 예제의 API를 설치된 Phaser 버전의 타입과 대조한다.
 - 에셋을 반입하거나 변환할 때 docs/assets.md에 따라 편집 원본, 런타임 출력, 크레딧을 함께 관리한다.
-- 실행 검증과 범위 선택은 [gamedev-playtest](.agents/skills/gamedev-playtest/SKILL.md)를 따른다.
 - Cloud 도구 설치와 선택형 플랫폼 도구는 docs/toolchain.md를 따른다.
 
 ## 게임 UI 작업
@@ -14,3 +13,13 @@
 - 2D 픽셀 스프라이트·타일·VFX 요청에는 [`$pixel-asset-foundry`](../.agents/skills/pixel-asset-foundry/SKILL.md)를 우선 호출한다. Pixelbolt는 절차형 JSON 레시피 제작에 사용한다.
 - 비픽셀 일러스트·배경·포트레이트·고해상도 UI 요청에는 `generate_gpt_image26.py --mode hq-direct`로 최고 품질 원화를 요청하고 응답 PNG를 후처리 없이 저장한다.
 - DOM 입력과 HUD를 쓰는 경우 키보드·터치·포커스를 같은 게임 상태에 연결한다. 기존 렌더러와 런타임 의존성을 우선 재사용한다.
+
+## 공통 워크플로 스킬
+
+Phaser API는 이 폴더의 `.agents/skills/`를 사용한다. 아래 세 워크플로 스킬은 하네스 루트에서 불러온다.
+
+| 작업 | 저장소 루트 기준 | `phaser4/` 기준 |
+| --- | --- | --- |
+| 에셋 반입·라이선스 | `.agents/skills/gamedev-assets/SKILL.md` | [../.agents/skills/gamedev-assets/SKILL.md](../.agents/skills/gamedev-assets/SKILL.md) |
+| 플레이 검수 | `.agents/skills/gamedev-playtest/SKILL.md` | [../.agents/skills/gamedev-playtest/SKILL.md](../.agents/skills/gamedev-playtest/SKILL.md) |
+| 릴리스·롤백 | `.agents/skills/gamedev-release/SKILL.md` | [../.agents/skills/gamedev-release/SKILL.md](../.agents/skills/gamedev-release/SKILL.md) |

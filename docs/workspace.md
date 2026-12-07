@@ -15,8 +15,8 @@ bash tools/verify-starters.sh godot-pixel
 
 | 작업 | 작업 폴더 | 해당 위치에서 찾는 스킬 |
 | --- | --- | --- |
-| 공통 도구와 Godot 스모크 장면 | 하네스 저장소 루트 | `game-ui-composition`, `godot-game-development` |
-| Phaser 4 작업공간과 스모크 장면 | 하네스 저장소의 `phaser4/` | Phaser 공식·프로젝트 스킬과 상위 저장소 스킬 |
+| 공통 도구와 Godot 스모크 장면 | 하네스 저장소 루트 | 공용 워크플로과 Godot 전문 스킬 |
+| Phaser 4 작업공간과 스모크 장면 | 하네스 저장소의 `phaser4/` | Phaser 공식 API 스킬과 루트 공용 스킬 |
 | 생성한 새 게임 | 생성기가 출력한 폴더 | 복사된 공통 스킬과 해당 엔진 스킬 |
 
 첫 요청에 붙여넣을 예시
@@ -65,7 +65,11 @@ Godot의 `--pixel`은 Steam을 목표로 하는 2D 픽셀 프로젝트용이다.
 
 ## 공통 스킬 버전
 
-`game-ui-composition`의 [VERSION](../.agents/skills/game-ui-composition/VERSION)을 스킬과 함께 관리한다. 생성기는 스킬 본문과 버전 파일을 복사하고 새 게임의 `.agents/skills-lock.json`에 **스킬 버전**과 **Gamedev Git 커밋**을 남긴다. Godot 프로젝트에는 실무 스킬도, Phaser 프로젝트에는 해당 버전의 공식 스킬도 함께 들어간다.
+생성기는 선택한 엔진의 스킬과 `VERSION`을 복사하고 `.agents/skills-lock.json`에 버전과 원본 Gamedev 커밋을 기록한다.
+
+- **두 엔진 공용** 작업에는 `gamedev-assets`, `gamedev-playtest`, `gamedev-release`, `game-ui-composition`, `pixel-asset-foundry`를 쓴다.
+- **Godot**에서는 `godot-game-development`가 시스템 경계를 연결한다. 문법·씬·실행은 `godot4-gdscript-guardrails`, `godot-scene-resource-safety`, `godot-headless-playtest`를 사용한다. 세부 기능은 `godot-audio`, `godot-input-viewport`, `godot-vfx-shaders`, `godot-data-save`로 분기한다.
+- **Phaser**에서는 `phaser4/.agents/skills/`의 공식 API 스킬도 복사한다. 하네스에서 `phaser4/`로 작업할 때 공용 스킬은 상위 저장소의 `../.agents/skills/`에 있다. [호출 기준](workflow-skills.md) · [Phaser 경로 표](../phaser4/AGENTS.md#공통-워크플로-스킬)
 
 공통 절차를 수정할 때는 스킬과 VERSION을 한 커밋에서 바꾼다. 이미 만든 게임은 기록된 커밋과 최신 스킬을 비교한다. 새 절차를 적용할 때 본문과 VERSION을 반영하고 해당 게임의 잠금 기록을 갱신한다.
 
