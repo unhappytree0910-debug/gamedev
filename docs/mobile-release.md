@@ -13,8 +13,9 @@
 
 ## Cloud에서 예제 기준값 재현
 
+공통 하네스 저장소 루트에서 실행한다. [체크아웃과 첫 검증](workspace.md)
+
 ```sh
-cd /workspace/gamedev
 web_python=$(bash tools/setup-web-tests.sh)
 relay=$(bash tools/new-game.sh godot signal-relay-measure --example)
 (cd "$relay" && bash tools/build-web.sh)

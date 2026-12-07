@@ -1,6 +1,6 @@
 # Gamedev
 
-Godot와 Phaser 4 프로젝트를 실행하는 Codex Cloud 작업공간이다. 새 **gamedev** Cloud 채팅은 `/workspace/gamedev`에서 시작한다. [새 채팅·설치·스타터 안내](docs/workspace.md) · [Phaser 4 유물 수집](phaser4/README.md) · [모바일 출시 검증](docs/mobile-release.md)
+Godot와 Phaser 4의 공통 개발 작업공간이다. 최신 하네스는 `codex/game-development-harness` 브랜치에 있다. 새 Cloud 채팅이나 로컬 작업에서는 해당 브랜치를 체크아웃한 저장소 루트에서 시작한다. [체크아웃·설치·스타터 안내](docs/workspace.md) · [Phaser 4 유물 수집](phaser4/README.md) · [모바일 출시 검증](docs/mobile-release.md)
 
 새 Steam용 2D 픽셀아트 게임은 `bash tools/new-game.sh godot my-game --pixel`로 시작한다. 자동 검증과 에셋 편집 원본이 새 프로젝트에 함께 들어간다. [픽셀 게임 개발 하네스](templates/godot-pixel/README.md)
 

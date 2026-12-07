@@ -12,6 +12,7 @@ engine_type=$1
 projects=$(mktemp -d)
 trap 'rm -rf -- "$projects"' EXIT
 if [[ "$engine_type" == godot-pixel ]]; then
+    bash tools/install-workflow-skills.sh "$projects/skills"
     pixel=$(bash tools/new-game.sh godot PixelStarterCheck "$projects" --pixel)
     status=0
     (cd "$pixel" && make setup && make verify) || status=$?

@@ -1,37 +1,48 @@
 # Gamedev 공통 작업공간
 
-## 새 Codex Cloud 채팅의 시작 위치
+## 체크아웃과 첫 검증
 
-Cloud 환경에서 **gamedev**를 선택하고 작업 폴더를 **`/workspace/gamedev`**로 지정한다. 해당 환경은 [Gamedev 저장소](https://github.com/unhappytree0910-debug/gamedev)의 `main`을 이 위치에 체크아웃한다. 첫 요청이나 명령의 작업 폴더도 아래 위치로 지정한다.
+최신 하네스는 [Gamedev 저장소의 codex/game-development-harness 브랜치](https://github.com/unhappytree0910-debug/gamedev/tree/codex/game-development-harness)에 있다. 새 Codex Cloud 작업이나 Linux·WSL에서 이 브랜치를 체크아웃한 저장소 루트를 작업 폴더로 선택한다. 아래 명령은 하네스 전용 폴더를 만든다. 이미 해당 브랜치를 체크아웃했다면 그 폴더에서 설치부터 실행한다.
+
+```sh
+git clone --branch codex/game-development-harness https://github.com/unhappytree0910-debug/gamedev.git gamedev-workspace
+cd gamedev-workspace
+bash tools/install-workflow-skills.sh
+bash tools/verify-starters.sh godot-pixel
+```
+
+마지막 명령은 임시 픽셀 프로젝트를 생성하고, 잠긴 도구·아트 의존성을 설치한 뒤 렌더·입력·저장·네이티브 빌드를 검증한다. Linux의 시스템 패키지와 uv 준비 방법은 [픽셀 스타터 안내](../templates/godot-pixel/README.md)를 따른다. 실제 게임 개발은 생성기가 출력한 새 게임 폴더에서 시작한다.
 
 | 작업 | 작업 폴더 | 해당 위치에서 찾는 스킬 |
 | --- | --- | --- |
-| 공통 도구 및 Afterlight Godot | `/workspace/gamedev` | `game-ui-composition`, `godot-game-development` |
-| 기존 Phaser 4 유물 수집 예제 | `/workspace/gamedev/phaser4` | Phaser 공식·프로젝트 스킬과 상위 저장소 스킬 |
-| 생성한 새 게임 | `/workspace/projects/<게임 이름>` | 복사된 공통 스킬과 해당 엔진 스킬 |
+| 공통 도구 및 Afterlight Godot | 하네스 저장소 루트 | `game-ui-composition`, `godot-game-development` |
+| 기존 Phaser 4 유물 수집 예제 | 하네스 저장소의 `phaser4/` | Phaser 공식·프로젝트 스킬과 상위 저장소 스킬 |
+| 생성한 새 게임 | 생성기가 출력한 폴더 | 복사된 공통 스킬과 해당 엔진 스킬 |
 
 첫 요청에 붙여넣을 예시
 
-> `gamedev` Cloud에서 `/workspace/gamedev`를 시작 폴더로 사용해. 기존 Phaser 예제를 작업할 때는 `/workspace/gamedev/phaser4`, 새 게임은 생성된 그 프로젝트 폴더에서 진행해.
+> GitHub `unhappytree0910-debug/gamedev`의 `codex/game-development-harness` 브랜치를 하네스 루트로 사용해. 새 게임은 생성기가 출력한 별도 폴더에서 작업해.
 
 Figma는 연결된 계정의 파일 권한을 사용한다. 첫 실행에 도구가 필요하면 아래 설치를 실행한다.
 
 ## 설치와 검증
 
+공통 하네스 저장소 루트에서 실행한다.
+
 ```sh
-cd /workspace/gamedev
 bash tools/setup-workspace.sh all
 bash tools/verify-workspace.sh all
 ```
 
 - Godot은 고정된 4.7.2 안정 빌드와 단일 스레드 Web 템플릿을 사용한다. 설치 프로그램은 필요한 파일만 받아 체크섬을 확인한다. `verify-workspace.sh godot`은 Afterlight Web 빌드, 네이티브 검사와 Chromium의 네 가지 화면 크기 검사를 실행한다. 검증에 쓰는 Python 라이브러리와 Chromium은 `tools/setup-web-tests.sh`에서 준비한다. [Godot 버전과 체크섬](../tools/godot-release.json) · [Godot CI](../.github/workflows/godot-verify.yml)
 - Phaser는 `.nvmrc`와 `package-lock.json`을 사용한다. `verify-workspace.sh phaser4`는 Cloud 검증과 CI 공통으로 쓰는 `npm run verify`를 실행한다. `bash tools/setup-workspace.sh phaser4 --editors`는 선택형 편집기와 공식 Phaser 예제도 복구한다. [Phaser 제작 도구](../phaser4/docs/toolchain.md) · [Phaser CI](../.github/workflows/phaser-verify.yml)
-- `bash tools/verify-starters.sh godot` 또는 `bash tools/verify-starters.sh phaser4`로 새로 생성된 프로젝트를 확인한다. 엔진별 CI에서도 이 명령을 실행한다. 웹 출시 기준과 기록 방식은 [모바일 출시 검증](mobile-release.md)에 있다.
+- `bash tools/verify-starters.sh godot`, `bash tools/verify-starters.sh godot-pixel`, `bash tools/verify-starters.sh phaser4`로 새로 생성된 프로젝트를 확인한다. GitHub의 **Actions → Godot Web verification**에서 브랜치를 지정해 실행하면 픽셀 스타터 검증도 포함된다. Phaser는 **Phaser verification**에서 검증한다. [모바일 출시 검증](mobile-release.md)
 
 ## 새 게임과 예제
 
+공통 하네스 저장소 루트에서 실행한다.
+
 ```sh
-cd /workspace/gamedev
 bash tools/new-game.sh godot my-godot-game
 bash tools/new-game.sh godot my-pixel-game --pixel
 bash tools/new-game.sh phaser4 my-phaser-game
