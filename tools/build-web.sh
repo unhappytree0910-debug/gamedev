@@ -2,7 +2,7 @@
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-engine="${AFTERLIGHT_GODOT:-$(python3 tools/install-godot.py)}"
+engine="${GAMEDEV_GODOT:-$(python3 tools/install-godot.py)}"
 mkdir -p build/web
 : > build/.gdignore
 "$engine" --headless --editor --import --path .

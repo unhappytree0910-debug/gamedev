@@ -3,10 +3,15 @@
 from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 import os
 from pathlib import Path
 import shutil
 from threading import Thread
+from time import monotonic
+
+from PIL import Image
+from playwright.sync_api import expect
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -32,6 +37,30 @@ def serve_web(directory):
 
 def chromium_executable():
     return os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE") or shutil.which("chromium")
+
+
+GODOT_READY = (32, 50, 72)
+GODOT_ACTIVE = (49, 85, 69)
+
+
+def godot_canvas(page, url):
+    response = page.goto(url, wait_until="domcontentloaded", timeout=30000)
+    assert response and response.ok, "Could not load the Godot Web export"
+    page.locator("#status").wait_for(state="detached", timeout=30000)
+    canvas = page.locator("canvas")
+    expect(canvas).to_be_visible()
+    return canvas
+
+
+def wait_for_canvas_color(canvas, expected):
+    deadline = monotonic() + 5
+    actual = None
+    while monotonic() < deadline:
+        with Image.open(BytesIO(canvas.screenshot(timeout=5000))) as image:
+            actual = image.convert("RGB").getpixel((8, 8))
+        if max(abs(a - b) for a, b in zip(actual, expected)) <= 2:
+            return
+    raise AssertionError(f"Canvas at (8, 8) drew {actual}, expected {expected}")
 
 
 CHROMIUM_ARGS = [

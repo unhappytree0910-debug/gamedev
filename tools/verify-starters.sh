@@ -23,21 +23,14 @@ if [[ "$engine_type" == godot-pixel ]]; then
     exit "$status"
 fi
 starter=$(bash tools/new-game.sh "$engine_type" StarterCheck "$projects")
-example=$(bash tools/new-game.sh "$engine_type" ExampleCheck "$projects" --example)
-
 if [[ "$engine_type" == godot ]]; then
     engine=$(python3 tools/install-godot.py)
-    "$engine" --headless --path "$starter" --quit-after 2
-    (cd "$starter" && AFTERLIGHT_GODOT="$engine" bash tools/build-web.sh)
+    (cd "$starter" && GAMEDEV_GODOT="$engine" bash tools/build-web.sh)
+    timeout 20 "$engine" --headless --path "$starter" -- --smoke
     test -s "$starter/build/web/index.wasm"
-    (cd "$example" && AFTERLIGHT_GODOT="$engine" bash tools/build-web.sh)
     web_python=$(bash tools/setup-web-tests.sh)
-    "$web_python" tools/measure-mobile-web.py godot --web-dir "$example/build/web" \
-        --runs 1 --sample-seconds 1 --output evidence/generated/relay-check.json \
-        --screenshot evidence/generated/relay-check.png
+    "$web_python" tools/verify-web.py --web-dir "$starter/build/web" --output evidence/generated/godot-starter
 else
-    cmp "$root/phaser4/src/MainScene.ts" "$example/src/MainScene.ts"
-    test ! -e "$starter/src/MainScene.ts"
     node_bin=$(bash tools/install-phaser-node.sh "$starter")
     export PATH="$node_bin:$PATH"
     cd "$starter"

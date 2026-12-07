@@ -1,9 +1,0 @@
-[gd_scene load_steps=3 format=3]
-
-[ext_resource type="Script" path="res://tests/ui_showcase.gd" id="1"]
-[ext_resource type="PackedScene" path="res://ui/expedition_directory.tscn" id="2"]
-
-[node name="UIShowcase" type="Node"]
-script = ExtResource("1")
-
-[node name="Directory" parent="." instance=ExtResource("2")]

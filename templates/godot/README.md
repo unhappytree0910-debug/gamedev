@@ -7,4 +7,4 @@ engine=$(python3 tools/install-godot.py)
 "$engine" --editor --path .
 ```
 
-에디터에서 F5로 실행합니다. Web은 `bash tools/build-web.sh`로 내보내고 `build/web/`을 HTTP로 서빙합니다. 게임 씬과 검증 방법을 추가할 때는 [프로젝트 지침](AGENTS.md)을 참고합니다.
+에디터에서 F5로 실행합니다. 중앙 버튼을 누르면 배경색이 바뀝니다. 헤드리스 검사는 `"$engine" --headless --path . -- --smoke`로 실행합니다. Web은 `bash tools/build-web.sh`로 내보내고 `build/web/`을 HTTP로 서빙합니다. 게임 씬과 검증 방법을 추가할 때는 [프로젝트 지침](AGENTS.md)을 참고합니다.

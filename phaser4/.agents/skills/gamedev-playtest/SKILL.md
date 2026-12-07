@@ -5,4 +5,4 @@ description: Check gamedev gameplay, renderer parity, mobile input, accessibilit
 
 Choose the commands and device coverage in [the QA guide](../../../docs/quality.md). Use `game-playtest` for the shared Web playtest when it is available.
 
-In this project, exercise the full loop through completion and restart, verify the affected Canvas or WebGL path, and check mute persistence and the UI behavior specified for the change. Record the build, browser, viewport, renderer and inputs. Record physical device results separately.
+For the harness, verify startup and input feedback using keyboard and touch, the relevant Canvas or WebGL path, and the production subpath. For a new game, verify its own loop and any restart, settings, or saved state it supports. Record the build, browser, viewport, renderer and inputs. Record physical device results separately.

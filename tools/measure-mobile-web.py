@@ -1,59 +1,23 @@
 #!/usr/bin/env python3
-"""Play the example builds and record a repeatable Cloud mobile-browser baseline."""
+"""Measure the harness smoke builds in a repeatable mobile-browser profile."""
 
 import argparse
 from contextlib import nullcontext
 from datetime import datetime, timezone
-from io import BytesIO
 import json
 from math import ceil
 from pathlib import Path
 from statistics import median
 from time import perf_counter
 
-from PIL import Image, ImageChops
 from playwright.sync_api import expect, sync_playwright
-from web_test import CHROMIUM_ARGS, chromium_executable, serve_web
+from web_test import (
+    CHROMIUM_ARGS, GODOT_ACTIVE, GODOT_READY, chromium_executable,
+    godot_canvas, serve_web, wait_for_canvas_color,
+)
 
 
 MOBILE_VIEWPORT = {"width": 390, "height": 844}
-RELAY_READY = (93, 175, 229)
-RELAY_ACTIVE = (118, 218, 195)
-RELAY_COMPLETE = (137, 229, 138)
-RELAY_FAILED = (255, 141, 120)
-RELAY_START = (84, 202, 231)
-RELAY_SIGNAL = (255, 216, 115)
-RELAY_COLUMNS = (86, 195, 304)
-
-
-def color_center(image, color):
-    difference = ImageChops.difference(image, Image.new("RGB", image.size, color))
-    red, green, blue = difference.split()
-    largest = ImageChops.lighter(ImageChops.lighter(red, green), blue)
-    box = largest.point(lambda value: 255 if value <= 2 else 0).getbbox()
-    if box:
-        left, top, right, bottom = box
-        return (left + right) // 2, (top + bottom) // 2
-    return None
-
-
-def wait_for_color(page, color, point=None):
-    expires = perf_counter() + 5
-    while perf_counter() < expires:
-        image = Image.open(BytesIO(page.screenshot(timeout=5000))).convert("RGB")
-        if point is None:
-            center = color_center(image, color)
-            if center is not None:
-                return center
-        elif max(abs(a - b) for a, b in zip(image.getpixel(point), color)) <= 2:
-            return point
-    raise AssertionError(f"Signal Relay never drew {color} at {point}")
-
-
-def tap_relay_pad(page, column, y):
-    x = RELAY_COLUMNS[column]
-    wait_for_color(page, RELAY_SIGNAL, (x - 14, y - 20))
-    page.touchscreen.tap(x, y)
 
 
 def start_frame_sample(page, seconds):
@@ -90,68 +54,37 @@ def first_action_metrics(page, started, before_input):
     }
 
 
-def verify_relay(page, url, seconds):
+def measure_godot(page, url, seconds):
     started = perf_counter()
-    response = page.goto(url, wait_until="domcontentloaded", timeout=30000)
-    assert response and response.ok, "Could not load the Godot Web export"
-    page.locator("#status").wait_for(state="detached", timeout=30000)
-    expect(page.locator("canvas")).to_be_visible()
-    indicator = wait_for_color(page, RELAY_READY)
-    start_position = wait_for_color(page, RELAY_START)
+    canvas = godot_canvas(page, url)
+    wait_for_canvas_color(canvas, GODOT_READY)
     before_input = perf_counter()
-    page.touchscreen.tap(*start_position)
-    wait_for_color(page, RELAY_ACTIVE, indicator)
+    canvas.tap()
+    wait_for_canvas_color(canvas, GODOT_ACTIVE)
     metrics = first_action_metrics(page, started, before_input)
 
     start_frame_sample(page, seconds)
-    _, pad_y = wait_for_color(page, RELAY_SIGNAL)
-    tap_relay_pad(page, 1, pad_y)
-    tap_relay_pad(page, 0, pad_y)
-    frames = page.evaluate("() => window.gamedevFrameSample")
-
-    for number in (3, 2, 3):
-        x = RELAY_COLUMNS[number - 1]
-        wait_for_color(page, RELAY_SIGNAL, (x - 14, pad_y - 20))
-        page.keyboard.press(str(number))
-    wait_for_color(page, RELAY_COMPLETE, indicator)
-
-    page.touchscreen.tap(*start_position)
-    wait_for_color(page, RELAY_ACTIVE, indicator)
-    page.touchscreen.tap(RELAY_COLUMNS[0], pad_y)
-    wait_for_color(page, RELAY_FAILED, indicator)
-    page.keyboard.press("Enter")
-    wait_for_color(page, RELAY_ACTIVE, indicator)
-    return metrics, frames
+    canvas.tap()
+    wait_for_canvas_color(canvas, GODOT_READY)
+    return metrics, page.evaluate("() => window.gamedevFrameSample")
 
 
-def verify_relic_hunt(page, url, seconds):
+def measure_phaser(page, url, seconds):
     started = perf_counter()
     response = page.goto(f"{url}?renderer=canvas", wait_until="domcontentloaded", timeout=30000)
     assert response and response.ok, "Could not load the Phaser Web build"
-    start = page.get_by_role("button", name="시작", exact=True)
-    expect(start).to_be_enabled(timeout=25000)
-    expect(page.locator("canvas")).to_be_visible()
-    before_input = perf_counter()
-    start.tap()
     status = page.get_by_role("status")
-    expect(status).to_have_text("푸른 유물을 모두 모으세요.")
+    expect(status).to_have_text("게임 준비 완료", timeout=25000)
+    canvas = page.locator("#game canvas")
+    before_input = perf_counter()
+    canvas.tap()
+    expect(status).to_have_text("입력 확인")
     metrics = first_action_metrics(page, started, before_input)
 
     start_frame_sample(page, seconds)
-    right = page.get_by_role("button", name="오른쪽으로 이동")
-    up = page.get_by_role("button", name="위로 이동")
-    down = page.get_by_role("button", name="아래로 이동")
-    right.tap()
-    right.tap()
-    expect(page.locator("#score")).to_have_text("1 / 3")
-    frames = page.evaluate("() => window.gamedevFrameSample")
-
-    for button in (up, up, right, right, down, right, right, down, down):
-        button.tap()
-    expect(status).to_have_text("유물을 모두 모았습니다.")
-    page.get_by_role("button", name="다시 시작").tap()
-    expect(page.locator("#score")).to_have_text("0 / 3")
-    return metrics, frames
+    canvas.tap()
+    expect(status).to_have_text("게임 준비 완료")
+    return metrics, page.evaluate("() => window.gamedevFrameSample")
 
 
 def measure(browser, url, engine, seconds, screenshot):
@@ -167,7 +100,7 @@ def measure(browser, url, engine, seconds, screenshot):
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
-        play = verify_relay if engine == "godot" else verify_relic_hunt
+        play = measure_godot if engine == "godot" else measure_phaser
         metrics, frames = play(page, url, seconds)
         assert not errors, errors
         if screenshot:
@@ -188,7 +121,7 @@ def main():
     parser.add_argument("engine", choices=("godot", "phaser4"))
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--web-dir", type=Path)
-    target.add_argument("--url", help="The root URL of the exported example, without a query string.")
+    target.add_argument("--url", help="The root URL of the exported smoke build, without a query string.")
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument("--sample-seconds", type=int, choices=range(1, 6), default=3)
     parser.add_argument("--chromium", default=chromium_executable())
@@ -208,13 +141,13 @@ def main():
         report = {
             "measured_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "engine": args.engine,
-            "build": "Signal Relay" if args.engine == "godot" else "Relic Hunt",
+            "build": "smoke",
             "browser": f"Chromium {browser.version}",
             "renderer": "WebGL2 / SwiftShader" if args.engine == "godot" else "Canvas 2D",
             "transport": "uncompressed loopback HTTP" if args.web_dir else "provided HTTP URL",
             "profile": {**MOBILE_VIEWPORT, "dpr": 1, "touch": True, "network_throttling": False},
             "frame_sample_seconds": args.sample_seconds,
-            "completed_and_restarted_rounds": len(runs),
+            "completed_input_checks": len(runs),
             "median": {key: median(run[key] for run in runs) for key in runs[0]},
             "runs": runs,
         }

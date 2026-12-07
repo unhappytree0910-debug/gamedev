@@ -27,8 +27,7 @@
     "phaser:create": "create-game",
     "phaser:examples": "bash scripts/install-examples.sh",
     "audio:render": "sfxr-to-wav",
-    "test:extensions": "node scripts/check-extensions.mjs && playwright test --config playwright.extensions.config.ts",
-    "ui:capture": "node scripts/capture-ui.mjs"
+    "test:extensions": "node scripts/check-extensions.mjs && playwright test --config playwright.extensions.config.ts"
   },
   "dependencies": {
     "@colyseus/core": "0.18.30",

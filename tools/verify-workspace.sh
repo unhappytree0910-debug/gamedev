@@ -10,8 +10,8 @@ esac
 
 if [[ "$target" != phaser4 ]]; then
     engine=$(python3 tools/install-godot.py)
-    AFTERLIGHT_GODOT="$engine" bash tools/build-web.sh
-    "$engine" --headless --path . res://tests/ui_showcase.tscn -- --verify-ui
+    GAMEDEV_GODOT="$engine" bash tools/build-web.sh
+    timeout 20 "$engine" --headless --path . -- --smoke
     web_python=$(bash tools/setup-web-tests.sh)
     "$web_python" tools/verify-web.py --web-dir build/web
 fi

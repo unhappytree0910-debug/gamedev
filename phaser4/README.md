@@ -1,6 +1,6 @@
-# gamedev
+# Phaser 4 개발 작업공간
 
-Phaser 4.2.1 기반 웹 2D 게임 제작 환경입니다. 시작 화면의 유물 수집 샘플에서 텍스처 아틀라스, 한글 폰트, 오디오, 입력, 저장, 반응형 화면을 바로 확인할 수 있습니다.
+Phaser 4.2.1 기반 웹 2D 게임 제작 환경입니다. 스모크 장면에서 엔진 부팅, 키보드·터치 입력, 화면 크기와 렌더러를 확인할 수 있습니다.
 
 ## 실행
 
@@ -37,12 +37,10 @@ npm run setup:cloud -- --editors
 | `npm run phaser:examples` | 공식 Phaser 예제 소스 복구 |
 | `npm run tools:run -- <도구>` | Cloud 데스크톱에서 편집기나 사운드 도구 실행 |
 | `npm run test:extensions` | RexUI·길찾기·Colyseus·Jsfxr 스모크 테스트 |
-| `npm run ui:capture -- <폴더>` | 실제 게임의 데스크톱·모바일 화면과 시각 진단 이미지 생성 |
 
 ## 제작 시작점
 
-- `src/main.ts`가 Phaser 엔진과 화면을 부팅합니다. `src/MainScene.ts`에서 에셋 로딩과 게임 장면을 확인할 수 있습니다.
+- `src/main.ts`가 Phaser 엔진과 화면을 부팅합니다. 캔버스를 누르거나 Space를 입력하면 표시 상태가 바뀝니다.
 - `assets/library/`에 UI, 던전, 플랫포머, 효과음, 징글, 파티클 샘플 팩이 있습니다. 선택 목록은 `assets/runtime.json`에 있고 런타임 파일은 `public/assets/sandbox/`에 생성됩니다.
 - `.agents/skills/`에는 엔진과 같은 버전의 Phaser 공식 스킬 28개와 에셋·플레이테스트·릴리스 스킬이 있습니다. `game-ui-composition`은 Gamedev 저장소 루트 또는 생성한 게임의 `.agents/skills/`에서 찾습니다.
-- 유물 수집 게임의 UI 개편, Figma 대응, 전후 캡처와 재현 명령을 확인할 수 있습니다. [UI 파이프라인 적용 결과](docs/ui-pipeline/final-report.md)
 - [에셋 제작·라이선스](docs/assets.md), [편집 도구·플랫폼](docs/toolchain.md), [QA·배포](docs/quality.md)에서 작업 흐름을 확인할 수 있습니다.

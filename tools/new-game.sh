@@ -4,7 +4,7 @@ set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 
 usage() {
-    printf 'Usage: %s godot|phaser4 game-name [projects-directory] [--example|--pixel]\n' "$0" >&2
+    printf 'Usage: %s godot|phaser4 game-name [projects-directory] [--pixel]\n' "$0" >&2
     exit 2
 }
 
@@ -19,10 +19,6 @@ projects_dir=
 variant=starter
 for argument in "$@"; do
     case "$argument" in
-        --example)
-            [[ "$variant" == starter ]] || usage
-            variant=example
-            ;;
         --pixel)
             [[ "$variant" == starter && "$engine" == godot ]] || usage
             variant=pixel
@@ -38,7 +34,6 @@ done
 case "$engine:$variant" in
     godot:*) tree=templates/godot ;;
     phaser4:starter) tree=templates/phaser4 ;;
-    phaser4:example) tree=phaser4 ;;
     *) usage ;;
 esac
 
@@ -69,23 +64,22 @@ pixel_skill_version=
 if [[ "$engine" == godot ]]; then
     git -C "$root" archive "$revision" .agents/skills/godot-game-development \
         tools/install-godot.py tools/godot-release.json tools/build-web.sh | tar -xf - -C "$stage"
-    if [[ "$variant" == example ]]; then
-        git -C "$root" archive "$revision:templates/godot-relay" | tar -xf - -C "$stage"
-    elif [[ "$variant" == pixel ]]; then
+    if [[ "$variant" == pixel ]]; then
         pixel_skill=.agents/skills/godot-pixel-harness
         git -C "$root" archive "$revision:templates/godot-pixel" | tar -xf - -C "$stage"
         git -C "$root" archive "$revision" "$pixel_skill" | tar -xf - -C "$stage"
         pixel_skill_version=$(<"$stage/$pixel_skill/VERSION")
+    else
+        git -C "$root" archive "$revision" main.tscn src/smoke.gd src/smoke.gd.uid | tar -xf - -C "$stage"
     fi
     sed -i "s/^config\/name=.*/config\/name=\"$game_name\"/" "$stage/project.godot"
 else
-    if [[ "$variant" == starter ]]; then
-        phaser_files=(phaser4/.nvmrc phaser4/.gitignore phaser4/tsconfig.json phaser4/vite.config.ts)
-        for skill in $(git -C "$root" ls-tree --name-only "$revision:phaser4/.agents/skills"); do
-            [[ "$skill" == gamedev-* ]] || phaser_files+=("phaser4/.agents/skills/$skill")
-        done
-        git -C "$root" archive "$revision" "${phaser_files[@]}" | tar -xf - -C "$stage" --strip-components=1
-    fi
+    phaser_files=(phaser4/.nvmrc phaser4/.gitignore phaser4/tsconfig.json phaser4/vite.config.ts
+        phaser4/index.html phaser4/src)
+    for skill in $(git -C "$root" ls-tree --name-only "$revision:phaser4/.agents/skills"); do
+        [[ "$skill" == gamedev-* ]] || phaser_files+=("phaser4/.agents/skills/$skill")
+    done
+    git -C "$root" archive "$revision" "${phaser_files[@]}" | tar -xf - -C "$stage" --strip-components=1
     python3 - "$stage" "$game_name" <<'PY'
 from pathlib import Path
 import json

@@ -23,7 +23,3 @@ Kenney 원본과 Ariel Pinana의 Basic Platformer 팩은 CC0-1.0입니다. 각 �
 5. 제작용 아트에서는 팔레트, 논리 픽셀 크기, 기준점, 프레임 타이밍, 팀과 효과의 색을 통일합니다. 배경 음악을 도입하면 원본 편집본과 루프 포인트를 기록하고 오디오 설정을 음악·효과음으로 나눕니다.
 
 배포용 표기는 `public/credits/`에서 갱신합니다. 폰트 라이선스와 런타임 에셋의 출처는 빌드에 포함됩니다.
-
-## 유물 수집 UI 배경
-
-이 작업에서 OpenAI ImageGen으로 만든 사원 환경 아트의 [편집 원본](../assets/ui/relic-hunt-ruins.png)을 1400px [WebP](../src/ui/ruins.webp)로 변환했다. Vite가 게임 배경 외곽용 WebP를 CSS 에셋으로 내보낸다. Figma에서는 원본 색을 따라 그린 벡터를 사용했다. 판과 캐릭터는 기존 Kenney Tiny Dungeon 아틀라스를 그린다. 상용 사례와 첨부 Afterlight의 이미지는 레퍼런스 분석에 사용했다.

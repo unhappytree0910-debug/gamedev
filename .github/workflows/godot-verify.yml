@@ -26,8 +26,10 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
-          name: godot-browser-evidence
-          path: evidence/generated/
+          name: godot-browser-smoke
+          path: |
+            evidence/generated/godot-web/
+            evidence/generated/godot-starter/
           if-no-files-found: ignore
 
   pixel-starter:

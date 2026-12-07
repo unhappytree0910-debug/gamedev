@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source_image="${1:-evidence/generated/desktop.png}"
+source_image="${1:-evidence/generated/godot-web/desktop.png}"
 output="${2:-evidence/generated/diagnostics}"
 mkdir -p "$output"
 magick "$source_image" -colorspace Gray "$output/grayscale.png"

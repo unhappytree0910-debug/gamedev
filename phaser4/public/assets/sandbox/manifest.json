@@ -1,36 +1,24 @@
 {
   "inputs": {
-    "assets/runtime.json": "027761d65cd983498a4766d0f261ab420cf55c874f0846cd980a59bf1880db06",
+    "assets/runtime.json": "8d38476a8c8657e8ecc0341ce5556205bf22be0c0ab6ac0a2d2423b88197f618",
     "tiny-dungeon/Tiles/tile_0112.png": "1e82481db9d95d0cec64ba0ea95b8fadf1e3675936e93731d0ff0e3bc72470b0",
-    "tiny-dungeon/Tiles/tile_0116.png": "610de03ee2d2a7d452159a885707217ccb17c6c18444418d7f21496d76a65f76",
-    "tiny-dungeon/Tiles/tile_0014.png": "0d4f0c82ffb4c4158342fc0d7fc95cef22ff509003d711e84ec3b5ba3cee21f6",
-    "tiny-dungeon/Tiles/tile_0029.png": "9a448977535c4af375b3db4800112ecde93e0d794b393e0cacf1dd82b4d9f971",
     "particle-pack/PNG (Transparent)/magic_04.png": "8255a4a3bd9209a0d3a45f0636524ff0d2953adc7d6819041703107379ab63ba",
-    "interface-sounds/Audio/confirmation_001.ogg": "063564703b6094d70718a3e787a55cc9141611e4ecd6b6637f8828f79b4a8c3a",
-    "music-jingles/Audio/8-Bit jingles/jingles_NES00.ogg": "1010c9b566d6c090ff03a4aaaf7439e26eb4cc4f20373800d0b7e6a9057b795d"
+    "interface-sounds/Audio/confirmation_001.ogg": "063564703b6094d70718a3e787a55cc9141611e4ecd6b6637f8828f79b4a8c3a"
   },
   "artifacts": {
     "atlas.json": {
-      "bytes": 1418,
-      "sha256": "e1f4a5043e84473f71783732d64e6dde51abf1717b89b1004f9ced825693d8dd"
+      "bytes": 441,
+      "sha256": "daf91e89838d58def0518231973f6289840b3fa4084b7b6561b3056a64927b83"
     },
     "atlas.png": {
-      "bytes": 829,
-      "sha256": "9e24ab7eb8934748ccd9d8091e95f71db8cffe5fc7ac7c6ecbe7852a60977d70"
+      "bytes": 380,
+      "sha256": "c5517f74bfff1366ed4f84913be4976abdff27eee13656fd7608c2d3486a1d24"
     },
-    "complete.mp3": {
-      "bytes": 21962,
-      "sha256": "2313c381b2ebf4e8dd244736df46e5c53a9f0137e3ababc2b52d21e88023be77"
-    },
-    "complete.ogg": {
-      "bytes": 25536,
-      "sha256": "e7d91f892a2e634c73f2a7d9214b522a9d8152cd18f9b83209eb751d726dbf1d"
-    },
-    "pickup.mp3": {
+    "confirm.mp3": {
       "bytes": 4408,
       "sha256": "5d39f463c96f5503a128006bba6335816f97a5b7acb254d3e3a0ff6f7899ada1"
     },
-    "pickup.ogg": {
+    "confirm.ogg": {
       "bytes": 5376,
       "sha256": "55df7a64153740470f7d7b037f777563f5557293b396cf7e633583c642f800af"
     },

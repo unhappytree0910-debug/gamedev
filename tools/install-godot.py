@@ -40,7 +40,7 @@ def matches_build(path):
 def ensure_editor():
     cache = DATA_HOME / "gamedev" / "godot" / VERSION
     cached_editor = cache / "godot"
-    for candidate in (os.environ.get("AFTERLIGHT_GODOT"), shutil.which("godot"), cached_editor):
+    for candidate in (os.environ.get("GAMEDEV_GODOT"), shutil.which("godot"), cached_editor):
         if matches_build(candidate):
             return Path(candidate).resolve()
     if platform.system() != "Linux" or platform.machine() not in {"x86_64", "amd64"}:
