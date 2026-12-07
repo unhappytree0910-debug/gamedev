@@ -4,7 +4,11 @@
 			160.0,
 			90.0
 		],
+		"cue": "",
+		"cue_tick": -1,
 		"hits": 0,
+		"hitstop": 0,
+		"hud": "ready",
 		"name": "idle-960x540",
 		"phase": "idle",
 		"seed": 28691,
@@ -19,7 +23,11 @@
 			175.0,
 			90.0
 		],
+		"cue": "ready",
+		"cue_tick": 38,
 		"hits": 0,
+		"hitstop": 0,
+		"hud": "windup",
 		"name": "anticipation-960x540",
 		"phase": "anticipation",
 		"seed": 28691,
@@ -31,10 +39,14 @@
 	},
 	{
 		"camera": [
-			177.0,
-			90.0
+			178.0,
+			89.0
 		],
+		"cue": "hit",
+		"cue_tick": 44,
 		"hits": 1,
+		"hitstop": 3,
+		"hud": "hit",
 		"name": "impact-960x540",
 		"phase": "impact",
 		"seed": 28691,
@@ -49,7 +61,11 @@
 			175.0,
 			90.0
 		],
+		"cue": "hit",
+		"cue_tick": 44,
 		"hits": 1,
+		"hitstop": 0,
+		"hud": "recovery",
 		"name": "recovery-960x540",
 		"phase": "recovery",
 		"seed": 28691,
@@ -64,7 +80,11 @@
 			160.0,
 			90.0
 		],
+		"cue": "",
+		"cue_tick": -1,
 		"hits": 0,
+		"hitstop": 0,
+		"hud": "ready",
 		"name": "idle-1280x800",
 		"phase": "idle",
 		"seed": 28691,
@@ -79,7 +99,11 @@
 			175.0,
 			90.0
 		],
+		"cue": "ready",
+		"cue_tick": 38,
 		"hits": 0,
+		"hitstop": 0,
+		"hud": "windup",
 		"name": "anticipation-1280x800",
 		"phase": "anticipation",
 		"seed": 28691,
@@ -91,10 +115,14 @@
 	},
 	{
 		"camera": [
-			177.0,
-			90.0
+			178.0,
+			89.0
 		],
+		"cue": "hit",
+		"cue_tick": 44,
 		"hits": 1,
+		"hitstop": 3,
+		"hud": "hit",
 		"name": "impact-1280x800",
 		"phase": "impact",
 		"seed": 28691,
@@ -109,7 +137,11 @@
 			175.0,
 			90.0
 		],
+		"cue": "hit",
+		"cue_tick": 44,
 		"hits": 1,
+		"hitstop": 0,
+		"hud": "recovery",
 		"name": "recovery-1280x800",
 		"phase": "recovery",
 		"seed": 28691,

@@ -61,6 +61,8 @@ Godot과 Phaser 프로젝트에는 [아트 방향서](../templates/design/design
 
 Godot의 `--pixel`은 Steam을 목표로 하는 2D 픽셀 프로젝트용이다. 별도 게임 폴더에 편집 가능한 스프라이트 예제, 아트 검사, 고정 틱 렌더 기준, 패드·저장 스모크 테스트, Windows·Linux 출시 프리셋과 CI를 만든다. 생성된 폴더에서 `make setup`과 `make verify`를 실행한다. 공통 저장소에서 생성 경로를 점검하려면 `bash tools/verify-starters.sh godot-pixel`을 사용한다. [픽셀 스타터 안내](../templates/godot-pixel/README.md)
 
+픽셀 스타터의 공격 예제는 같은 입력을 정지 캡처와 재생 영상에 사용한다. 생성된 프로젝트에서 `make preview-motion`을 실행하면 효과음이 포함된 영상을 다시 만들 수 있다. [모션 검토 기준](../templates/godot-pixel/design/strike-motion.md) · [예제 영상](../evidence/motion/strike-review.mp4)
+
 [루트의 Afterlight UI 예제](../README.md) · [Phaser 유물 수집](../phaser4/README.md) · [공통 생성 명령](../tools/new-game.sh)
 
 Phaser 유물 수집 예제의 원본은 이전 `Phaser 4 개발 구성 점검` 작업의 `0abba47` 커밋이다.

@@ -12,17 +12,22 @@ make verify
 godot --editor --path .
 ```
 
-F5로 장면을 실행합니다. 키보드는 A·D 이동, Space 공격, R 재시작입니다. 패드는 방향키나 왼쪽 스틱으로 이동하고 아래쪽 버튼으로 공격, 위쪽 버튼으로 재시작합니다. 오른쪽의 표적 앞에서 공격해 적중 효과를 확인할 수 있습니다.
+F5로 장면을 실행합니다. 키보드는 A·D 이동, Space 공격, R 재시작, M 모션 감소 전환입니다. 패드는 방향키나 왼쪽 스틱으로 이동하고, Xbox 배열 기준 A로 공격, Y로 재시작, X로 모션 감소 모드를 전환합니다. 오른쪽 표적 앞에서 바닥 표시가 밝아지면 공격 범위에 들어온 상태입니다.
 
 | 작업 | 명령 및 결과 |
 | --- | --- |
 | 아트 재생성 | `make art`로 편집 원본에서 시트와 JSON 생성 |
 | 애셋 검증 | `make art-check`로 태그, 캔버스, 알파, 피벗, 소켓, 고정 발과 생성물 비교 |
-| 플레이 흐름 검사 | `make test`로 이동, 패드 공격·재시작, 저장 교체 및 손상 복구 확인 |
+| 플레이 흐름 검사 | `make test`로 이동, 적중과 빗나감, 히트스톱, 모션 감소, 패드 재시작, 저장 교체 및 손상 복구 확인 |
 | 화면 비교 | `make visual`로 대기·준비·적중·회수 장면을 960×540·1280×800 실제 프레임버퍼에서 비교. 캡처·시드·틱·차이는 `build/evidence/` |
+| 모션과 오디오 검토 | FFmpeg를 설치한 뒤 `make preview-motion`으로 두 모션 설정을 담은 영상 `build/evidence/strike-review.mp4` 생성 |
 | Windows·Linux 내보내기 | `make build`로 `build/windows/game.exe`와 `build/linux/game.x86_64` 생성 |
 | 배포 파일 검사 | `make smoke`로 내보낸 Linux 실행 파일 사용. GitHub Actions는 Windows 파일도 Windows 러너에서 실행 |
 | 웹 프리뷰 빌드 | `make web`로 `build/web/` 생성 |
+
+## 대표 장면의 모션과 효과
+
+공격 연습 장면은 스프라이트, HUD, 카메라, VFX와 소리를 하나의 입력으로 검토하는 예제입니다. 공격을 누른 시점을 0틱으로 잡고 초당 60틱으로 진행합니다. [2D 공격 연출 예제](design/strike-motion.md)
 
 ## 새 게임의 그림과 규칙 넣기
 
