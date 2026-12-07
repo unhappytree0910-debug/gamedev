@@ -205,6 +205,13 @@ func _smoke() -> void:
 		_physical_step(0.0)
 	passed = passed and reduced_motion and hits == 1 and hitstop_left == HITSTOP
 	passed = passed and rig.position == camera_before_hit and hud.phase == "hit"
+	for i in STRIKE_DURATION:
+		_physical_step(0.0)
+	passed = passed and hits == 1 and attack_age == -1 and hud.phase == "ready"
+	_smoke_input(JOY_BUTTON_A)
+	for i in CONTACT_AT:
+		_physical_step(0.0)
+	passed = passed and hits == 2 and hud.phase == "hit"
 	_smoke_input(JOY_BUTTON_Y)
 	var path := "user://harness-smoke-%d.json" % OS.get_process_id()
 	passed = passed and SaveFile.write(path,{"hits":2}) == OK
@@ -219,7 +226,7 @@ func _smoke() -> void:
 	DirAccess.remove_absolute(path)
 	passed = passed and x == START and hits == 0 and attack_age == -1
 	if passed:
-		print("Starter smoke passed: movement, hitstop, miss, reduced motion, controller restart, save recovery")
+		print("Starter smoke passed: movement, hitstop, miss, reduced motion, repeat strike, controller restart, save recovery")
 	else:
 		push_error("Starter smoke failed")
 	get_tree().quit(0 if passed else 1)

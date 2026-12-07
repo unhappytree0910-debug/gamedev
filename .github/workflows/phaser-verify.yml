@@ -37,9 +37,14 @@ jobs:
           node-version-file: phaser4/.nvmrc
           cache: npm
           cache-dependency-path: phaser4/package-lock.json
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
       - run: npm ci --no-audit --no-fund
       - run: npx --no-install playwright install --with-deps chromium firefox webkit
       - run: npm run verify
+      - run: bash tools/verify-web-quality.sh phaser4
+        working-directory: .
       - run: bash tools/verify-starters.sh phaser4
         working-directory: .
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -51,4 +56,10 @@ jobs:
         with:
           name: playwright-diagnostics
           path: phaser4/test-results/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: phaser-browser-quality
+          path: evidence/generated/quality/phaser4/
           if-no-files-found: ignore

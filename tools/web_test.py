@@ -52,6 +52,22 @@ def godot_canvas(page, url):
     return canvas
 
 
+def canvas_layout(page, canvas):
+    """Check that the game canvas fits in the current visible layout viewport."""
+    layout = page.evaluate("""() => ({
+        width: innerWidth,
+        height: innerHeight,
+        scroll_width: document.documentElement.scrollWidth,
+    })""")
+    bounds = canvas.bounding_box()
+    assert bounds and bounds["width"] > 0 and bounds["height"] > 0, "Missing canvas bounds"
+    assert layout["scroll_width"] <= layout["width"], f"Horizontal overflow: {layout}"
+    assert bounds["x"] >= -1 and bounds["y"] >= -1, f"Canvas starts outside the viewport: {bounds}"
+    assert bounds["x"] + bounds["width"] <= layout["width"] + 1, f"Canvas exceeds viewport width: {bounds}"
+    assert bounds["y"] + bounds["height"] <= layout["height"] + 1, f"Canvas exceeds viewport height: {bounds}"
+    return {"viewport": layout, "canvas": bounds}
+
+
 def wait_for_canvas_color(canvas, expected):
     deadline = monotonic() + 5
     actual = None

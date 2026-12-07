@@ -12,7 +12,7 @@ from time import perf_counter
 
 from playwright.sync_api import expect, sync_playwright
 from web_test import (
-    CHROMIUM_ARGS, GODOT_ACTIVE, GODOT_READY, chromium_executable,
+    CHROMIUM_ARGS, GODOT_ACTIVE, GODOT_READY, canvas_layout, chromium_executable,
     godot_canvas, serve_web, wait_for_canvas_color,
 )
 
@@ -54,7 +54,7 @@ def first_action_metrics(page, started, before_input):
     }
 
 
-def measure_godot(page, url, seconds):
+def measure_godot(page, url, seconds, screenshot):
     started = perf_counter()
     canvas = godot_canvas(page, url)
     wait_for_canvas_color(canvas, GODOT_READY)
@@ -62,14 +62,17 @@ def measure_godot(page, url, seconds):
     canvas.tap()
     wait_for_canvas_color(canvas, GODOT_ACTIVE)
     metrics = first_action_metrics(page, started, before_input)
+    layout = canvas_layout(page, canvas)
+    if screenshot:
+        page.screenshot(path=screenshot)
 
     start_frame_sample(page, seconds)
     canvas.tap()
     wait_for_canvas_color(canvas, GODOT_READY)
-    return metrics, page.evaluate("() => window.gamedevFrameSample")
+    return metrics, page.evaluate("() => window.gamedevFrameSample"), layout
 
 
-def measure_phaser(page, url, seconds):
+def measure_phaser(page, url, seconds, screenshot):
     started = perf_counter()
     response = page.goto(f"{url}?renderer=canvas", wait_until="domcontentloaded", timeout=30000)
     assert response and response.ok, "Could not load the Phaser Web build"
@@ -80,11 +83,14 @@ def measure_phaser(page, url, seconds):
     canvas.tap()
     expect(status).to_have_text("입력 확인")
     metrics = first_action_metrics(page, started, before_input)
+    layout = canvas_layout(page, canvas)
+    if screenshot:
+        page.screenshot(path=screenshot)
 
     start_frame_sample(page, seconds)
     canvas.tap()
     expect(status).to_have_text("게임 준비 완료")
-    return metrics, page.evaluate("() => window.gamedevFrameSample")
+    return metrics, page.evaluate("() => window.gamedevFrameSample"), layout
 
 
 def measure(browser, url, engine, seconds, screenshot):
@@ -101,11 +107,10 @@ def measure(browser, url, engine, seconds, screenshot):
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
         play = measure_godot if engine == "godot" else measure_phaser
-        metrics, frames = play(page, url, seconds)
-        assert not errors, errors
         if screenshot:
             screenshot.parent.mkdir(parents=True, exist_ok=True)
-            page.screenshot(path=screenshot)
+        metrics, frames, layout = play(page, url, seconds, screenshot)
+        assert not errors, errors
     assert frames, "No animation-frame intervals were recorded"
     p95 = sorted(frames)[ceil(0.95 * len(frames)) - 1]
     return {
@@ -113,6 +118,7 @@ def measure(browser, url, engine, seconds, screenshot):
         "frame_samples": len(frames),
         "frame_gap_p95_ms": round(p95, 1),
         "frames_over_50_ms": sum(frame > 50 for frame in frames),
+        "layout": layout,
     }
 
 
@@ -127,10 +133,18 @@ def main():
     parser.add_argument("--chromium", default=chromium_executable())
     parser.add_argument("--output", type=Path)
     parser.add_argument("--screenshot", type=Path)
+    parser.add_argument("--budget", type=Path, help="Optional JSON file with median limits per engine")
     args = parser.parse_args()
     if args.runs < 1:
         parser.error("--runs must be positive")
 
+    limits = {}
+    if args.budget:
+        limits = json.loads(args.budget.read_text())[args.engine]
+        required = {"first_action_ms", "frame_gap_p95_ms", "transfer_bytes_to_first_action"}
+        if set(limits) != required or any(type(value) not in (int, float) or not 0 < value < float("inf")
+                                          for value in limits.values()):
+            parser.error(f"Budget must contain positive finite limits for {', '.join(sorted(required))}")
     url_context = serve_web(args.web_dir) if args.web_dir else nullcontext(args.url)
     with url_context as url, sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=args.chromium, args=CHROMIUM_ARGS)
@@ -148,14 +162,25 @@ def main():
             "profile": {**MOBILE_VIEWPORT, "dpr": 1, "touch": True, "network_throttling": False},
             "frame_sample_seconds": args.sample_seconds,
             "completed_input_checks": len(runs),
-            "median": {key: median(run[key] for run in runs) for key in runs[0]},
+            "median": {key: median(run[key] for run in runs) for key in runs[0] if key != "layout"},
             "runs": runs,
         }
+    if limits:
+        exceeded = {key: report["median"][key] for key, limit in limits.items()
+                    if report["median"][key] > limit}
+        report["budget"] = {"limits": limits, "exceeded": exceeded, "passed": not exceeded}
     output = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(output + "\n", encoding="utf-8")
-    print(output)
+    if limits:
+        print(f"{args.engine} Web quality budget: {'FAIL' if exceeded else 'PASS'}")
+        for key, limit in limits.items():
+            print(f"  {key}: {report['median'][key]} / {limit}")
+        if exceeded:
+            raise SystemExit(1)
+    else:
+        print(output)
 
 
 if __name__ == "__main__":

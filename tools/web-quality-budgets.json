@@ -1,0 +1,12 @@
+{
+  "godot": {
+    "first_action_ms": 16000,
+    "frame_gap_p95_ms": 100,
+    "transfer_bytes_to_first_action": 46137344
+  },
+  "phaser4": {
+    "first_action_ms": 5000,
+    "frame_gap_p95_ms": 75,
+    "transfer_bytes_to_first_action": 2097152
+  }
+}

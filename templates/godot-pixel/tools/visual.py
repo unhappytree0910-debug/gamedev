@@ -16,16 +16,21 @@ LOGICAL = (320,180)
 
 
 def compare(actual, expected, name):
-    with Image.open(EVIDENCE / actual) as capture:
-        if capture.size != expected.size:
-            return False
-        diff = ImageChops.difference(capture.convert("RGB"),expected)
-    difference = diff.getbbox()
     evidence = EVIDENCE / f"{name}-diff.png"
     evidence.unlink(missing_ok=True)
+    with Image.open(EVIDENCE / actual) as capture:
+        if capture.size != expected.size:
+            return {"passed": False, "actual_size": capture.size, "expected_size": expected.size}
+        diff = ImageChops.difference(capture.convert("RGB"),expected)
+    difference = diff.getbbox()
+    result = {"passed": difference is None, "changed_pixels": 0, "bounds": difference}
     if difference:
         diff.save(evidence)
-    return not difference
+        red, green, blue = diff.split()
+        mask = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+        result["changed_pixels"] = diff.width * diff.height - mask.histogram()[0]
+        result["diff"] = evidence.name
+    return result
 
 
 def main():
@@ -36,9 +41,8 @@ def main():
     names = [f"{phase}-{w}x{h}" for w,h in SIZES for phase in PHASES]
     if [frame["name"] for frame in metadata] != names:
         raise SystemExit("Expected the four reference scenes at both display sizes")
-    if not args.update and metadata != json.loads((REFERENCES / "frames.json").read_text()):
-        raise SystemExit("Fixture tick, seed, camera or capture configuration changed")
-    failed = []
+    metadata_matches = args.update or metadata == json.loads((REFERENCES / "frames.json").read_text())
+    checks = {}
     for frame in metadata:
         stage = frame["phase"]
         width,height = frame["size"]
@@ -52,12 +56,15 @@ def main():
         scaled = reference.resize((LOGICAL[0]*scale,LOGICAL[1]*scale),Image.Resampling.NEAREST)
         expected = Image.new("RGB",(width,height))
         expected.paste(scaled,((width-scaled.width)//2,(height-scaled.height)//2))
-        if not compare(f"{name}-logical.png",reference,f"{name}-logical"):
-            failed.append(f"{name} logical")
-        if not compare(f"{name}.png",expected,name):
-            failed.append(f"{name} physical")
-    if failed:
-        raise SystemExit("Pixel comparison failed: " + ", ".join(failed))
+        checks[f"{name}-logical"] = compare(f"{name}-logical.png", reference, f"{name}-logical")
+        checks[name] = compare(f"{name}.png", expected, name)
+    failed = [name for name, result in checks.items() if not result["passed"]]
+    report = {"passed": metadata_matches and not failed, "metadata_matches": metadata_matches,
+              "baseline_update": args.update, "frames": checks}
+    (EVIDENCE / "visual-quality.json").write_text(json.dumps(report, indent=2) + "\n")
+    if not report["passed"]:
+        failures = ([] if metadata_matches else ["fixture metadata changed"]) + failed
+        raise SystemExit("Pixel comparison failed: " + ", ".join(failures))
     if args.update:
         for phase in PHASES:
             shutil.copyfile(EVIDENCE / f"{phase}-960x540-logical.png",REFERENCES / f"{phase}.png")

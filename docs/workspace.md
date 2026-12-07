@@ -38,6 +38,8 @@ bash tools/verify-workspace.sh all
 - Phaser는 `.nvmrc`와 `package-lock.json`을 사용한다. `verify-workspace.sh phaser4`는 Cloud 검증과 CI 공통으로 쓰는 `npm run verify`를 실행한다. `bash tools/setup-workspace.sh phaser4 --editors`는 선택형 편집기와 공식 Phaser 예제도 복구한다. [Phaser 제작 도구](../phaser4/docs/toolchain.md) · [Phaser CI](../.github/workflows/phaser-verify.yml)
 - `bash tools/verify-starters.sh godot`, `bash tools/verify-starters.sh godot-pixel`, `bash tools/verify-starters.sh phaser4`로 새로 생성된 프로젝트를 확인한다. GitHub의 **Actions → Godot Web verification**에서 브랜치를 지정해 실행하면 픽셀 스타터 검증도 포함된다. Phaser는 **Phaser verification**에서 검증한다. [모바일 출시 검증](mobile-release.md)
 
+CI의 화면·에셋 회귀와 Web 성능 상한, 결과 파일은 [품질 검증](quality-gates.md)을 참고한다.
+
 ## 새 게임
 
 공통 하네스 저장소 루트에서 실행한다.

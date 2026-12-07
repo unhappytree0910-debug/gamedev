@@ -22,6 +22,7 @@ jobs:
           python-version: '3.12'
       - run: bash tools/setup-web-tests.sh --with-deps
       - run: bash tools/verify-workspace.sh godot
+      - run: bash tools/verify-web-quality.sh godot
       - run: bash tools/verify-starters.sh godot
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
@@ -30,6 +31,7 @@ jobs:
           path: |
             evidence/generated/godot-web/
             evidence/generated/godot-starter/
+            evidence/generated/quality/godot/
           if-no-files-found: ignore
 
   pixel-starter:
@@ -42,10 +44,13 @@ jobs:
           version: '0.13.9'
           enable-cache: false
       - run: sudo apt-get update && sudo apt-get install -y xvfb xauth imagemagick libgl1 libgl1-mesa-dri
+      - run: uv run --no-project --python 3.12.14 --with pillow==13.0.0 --with numpy==2.3.5 tools/verify-foundry.py
       - run: bash tools/verify-starters.sh godot-pixel
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
           name: pixel-starter-evidence
-          path: evidence/generated/pixel-starter/
+          path: |
+            evidence/generated/pixel-starter/
+            evidence/generated/quality/foundry/
           if-no-files-found: ignore
