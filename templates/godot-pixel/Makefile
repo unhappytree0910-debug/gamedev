@@ -39,11 +39,14 @@ visual-update: capture
 preview-motion: import
 	command -v ffmpeg
 	mkdir -p build/evidence
+	recording=$$(mktemp -d "$(CURDIR)/build/motion.XXXXXX") && \
+	trap 'rm -rf -- "$$recording"' 0 && \
 	LIBGL_ALWAYS_SOFTWARE=1 timeout 45 xvfb-run -a -s "-screen 0 1200x720x24" \
 		"$(GODOT)" --display-driver x11 --audio-driver Dummy --disable-vsync --fixed-fps 60 --path . \
-		--write-movie build/evidence/strike-review.avi --script tests/capture.gd -- --motion-preview
-	ffmpeg -y -loglevel error -i build/evidence/strike-review.avi -vf scale=960:540:flags=neighbor \
-		-c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -movflags +faststart build/evidence/strike-review.mp4
+		--write-movie "$$recording/strike.png" --script tests/capture.gd -- --motion-preview && \
+	ffmpeg -y -loglevel error -framerate 60 -i "$$recording/strike%08d.png" -i "$$recording/strike.wav" \
+		-vf scale=960:540:flags=neighbor -c:v libx264 -crf 14 -pix_fmt yuv420p -c:a aac \
+		-movflags +faststart -shortest build/evidence/strike-review.mp4
 
 build: import
 	python3 tools/install-godot.py --target desktop
