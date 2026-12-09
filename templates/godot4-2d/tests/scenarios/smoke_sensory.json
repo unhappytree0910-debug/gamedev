@@ -1,0 +1,19 @@
+{
+  "name": "smoke_sensory",
+  "actions": [
+    {"frame": 10, "action": "ui_right", "pressed": true},
+    {"frame": 70, "action": "ui_right", "pressed": false}
+  ],
+  "captures": [
+    {"frame": 1, "label": "idle"},
+    {"frame": 15, "label": "move_start"},
+    {"frame": 45, "label": "moving"},
+    {"frame": 80, "label": "released"}
+  ],
+  "assertions": [
+    {"name": "Smoke scene is present", "type": "node_exists", "node": "."},
+    {"name": "Player moved right", "type": "property", "node": ".", "property": "player_x", "op": "gt", "value": 300},
+    {"name": "Press and release reached _input", "type": "property", "node": ".", "property": "input_events", "value": 2},
+    {"name": "Press and release reached _unhandled_input", "type": "property", "node": ".", "property": "unhandled_events", "value": 2}
+  ]
+}
