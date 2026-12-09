@@ -1,56 +1,55 @@
 # Gamedev 공통 작업공간
 
-## 새 Codex Cloud 채팅의 시작 위치
+## 작업 위치
 
-Cloud 환경에서 **gamedev**를 선택하고 작업 폴더를 **`/workspace/gamedev`**로 지정한다. 해당 환경은 [Gamedev 저장소](https://github.com/unhappytree0910-debug/gamedev)의 `main`을 이 위치에 체크아웃한다. 첫 요청이나 명령의 작업 폴더도 아래 위치로 지정한다.
+Codex Cloud에서 **gamedev**를 선택하고 `/workspace/gamedev`를 시작 폴더로 지정한다. 하네스 원본은 `core/`에서 관리하고, 게임 코드와 엔진별 검증은 해당 프로젝트에서 실행한다.
 
-| 작업 | 작업 폴더 | 해당 위치에서 찾는 스킬 |
-| --- | --- | --- |
-| 공통 도구 및 Afterlight Godot | `/workspace/gamedev` | `game-ui-composition`, `godot-game-development` |
-| 기존 Phaser 4 유물 수집 예제 | `/workspace/gamedev/phaser4` | Phaser 공식·프로젝트 스킬과 상위 저장소 스킬 |
-| 생성한 새 게임 | `/workspace/projects/<게임 이름>` | 복사된 공통 스킬과 해당 엔진 스킬 |
+| 작업 | 작업 폴더 |
+| --- | --- |
+| 하네스, 자동화, 공통 문서 | `/workspace/gamedev` |
+| Afterlight Godot | `/workspace/gamedev/templates/godot4-2d` |
+| Phaser 4 유물 수집 | `/workspace/gamedev/templates/phaser4-2d` |
+| 생성한 새 게임 | `/workspace/projects/<게임 이름>` |
 
-첫 요청에 붙여넣을 예시
+## 하네스 동기화
 
-> `gamedev` Cloud에서 `/workspace/gamedev`를 시작 폴더로 사용해. 기존 Phaser 예제를 작업할 때는 `/workspace/gamedev/phaser4`, 새 게임은 생성된 그 프로젝트 폴더에서 진행해.
+`core/skills/{common,godot4,phaser4,pipeline}/`에서 원본 스킬을 수정한다. `core/AGENTS.template.md`는 공통 규칙과 엔진별 섹션을 제공한다. 다음 명령은 Cloud, Linux 또는 macOS의 저장소 루트에서 Python 3.9 이상으로 실행한다.
 
-Figma는 연결된 계정의 파일 권한을 사용한다. 첫 실행에 도구가 필요하면 아래 설치를 실행한다.
+```sh
+python3 scripts/sync_harness.py --engine godot4 --target templates/godot4-2d
+python3 scripts/sync_harness.py --engine phaser4 --target templates/phaser4-2d
+python3 scripts/sync_harness.py --engine godot4 --target templates/godot4-2d --check
+python3 scripts/sync_harness.py --engine phaser4 --target templates/phaser4-2d --check
+```
+
+동기화 대상은 `AGENTS.md`, `.agents/skills/`, `.harness-lock.json`이다. 동기화는 대상의 스킬 트리에서 원본에 없는 항목을 제거한다. 프로젝트 고유 스킬을 유지해야 하면 이 트리 밖에 보관한다. 잠금 파일에는 선택한 엔진, 각 배포 파일의 프로젝트 상대 경로와 SHA-256이 들어간다. `--check`는 파일을 수정하지 않고 누락, 내용 변경, 불필요한 스킬 또는 타 엔진 스킬을 발견하면 종료 코드 1을 반환한다. 원본을 바꾼 커밋에는 갱신한 템플릿 파일과 잠금 파일을 함께 포함한다. [Pixelbolt 체크아웃 설정](../vendor/README.md)
 
 ## 설치와 검증
 
 ```sh
-cd /workspace/gamedev
-bash tools/setup-workspace.sh all
-bash tools/verify-workspace.sh all
+bash scripts/setup-workspace.sh all
+bash scripts/verify-workspace.sh all
+python3 -m pytest
 ```
 
-- Godot은 고정된 4.7.2 안정 빌드와 단일 스레드 Web 템플릿을 사용한다. 설치 프로그램은 필요한 파일만 받아 체크섬을 확인한다. `verify-workspace.sh godot`은 Afterlight Web 빌드, 네이티브 검사와 Chromium의 네 가지 화면 크기 검사를 실행한다. 검증에 쓰는 Python 라이브러리와 Chromium은 `tools/setup-web-tests.sh`에서 준비한다. [Godot 버전과 체크섬](../tools/godot-release.json) · [Godot CI](../.github/workflows/godot-verify.yml)
-- Phaser는 `.nvmrc`와 `package-lock.json`을 사용한다. `verify-workspace.sh phaser4`는 Cloud 검증과 CI 공통으로 쓰는 `npm run verify`를 실행한다. `bash tools/setup-workspace.sh phaser4 --editors`는 선택형 편집기와 공식 Phaser 예제도 복구한다. [Phaser 제작 도구](../phaser4/docs/toolchain.md) · [Phaser CI](../.github/workflows/phaser-verify.yml)
-- `bash tools/verify-starters.sh godot` 또는 `bash tools/verify-starters.sh phaser4`로 새로 생성된 프로젝트를 확인한다. 엔진별 CI에서도 이 명령을 실행한다. 웹 출시 기준과 기록 방식은 [모바일 출시 검증](mobile-release.md)에 있다.
+- Godot은 고정된 4.7.2 안정 빌드와 단일 스레드 Web 템플릿을 사용한다. `verify-workspace.sh godot`은 Web 빌드, 네이티브 UI 검사와 Chromium의 네 가지 화면 크기 검사를 실행한다. [Godot 실행과 개별 검증 명령](../templates/godot4-2d/README.md) · [Godot CI](../.github/workflows/godot-verify.yml)
+- Phaser는 프로젝트의 `.nvmrc`와 `package-lock.json`을 사용한다. 의존성과 브라우저가 준비되어 있으면 `templates/phaser4-2d`에서 바로 `npm run verify`를 실행할 수 있다. `bash scripts/setup-workspace.sh phaser4 --editors`는 선택형 편집기와 공식 예제도 준비한다. [Phaser 실행과 개별 검증 명령](../templates/phaser4-2d/README.md) · [Phaser CI](../.github/workflows/phaser-verify.yml)
+- `bash scripts/verify-starters.sh godot`과 `bash scripts/verify-starters.sh phaser4`는 CI와 같은 새 프로젝트 생성 경로를 검증한다. [모바일 출시 검증](mobile-release.md)
 
-## 새 게임과 예제
+## 새 게임 생성
 
 ```sh
-cd /workspace/gamedev
-bash tools/new-game.sh godot my-godot-game
-bash tools/new-game.sh phaser4 my-phaser-game
-bash tools/new-game.sh godot signal-relay --example
-bash tools/new-game.sh phaser4 relic-hunt --example
+bash scripts/new-game.sh godot my-godot-game
+bash scripts/new-game.sh phaser4 my-phaser-game
+bash scripts/new-game.sh godot signal-relay --example
+bash scripts/new-game.sh phaser4 relic-hunt --example
 ```
 
-생성 명령은 현재 Git 커밋의 소스를 사용하고, 기본으로 저장소 옆 `projects/`에 결과를 만든다. 세 번째 인자로 다른 상위 폴더를 지정할 수 있다. 생성 후 해당 프로젝트의 `README.md`에서 설치·실행 명령을 확인한다.
+생성기는 현재 Git 커밋에서 프로젝트와 하네스를 가져오고, 기본으로 저장소 옆 `projects/`에 결과를 만든다. 세 번째 인자로 다른 상위 폴더를 지정할 수 있다. 생성된 프로젝트의 `README.md`에서 실행·검증 명령을 확인한다.
 
 | 엔진 | 기본 시작점 | `--example` |
 | --- | --- | --- |
-| Godot | 기본 2D 씬, 고정 엔진 설치, 단일 스레드 Web 빌드 | Signal Relay의 터치·숫자 키, 시간 제한, 성공·실패·재시작 |
-| Phaser 4 | 반응형 캔버스, Phaser·TypeScript·Vite와 시작 화면 스모크 검사 | 유물 수집 게임의 조작·완료·재시작, 원본 에셋과 확장 도구 |
+| Godot | 기본 2D 씬과 단일 스레드 Web 빌드 | Signal Relay의 터치·키보드 조작과 성공·실패·재시작 |
+| Phaser 4 | 반응형 캔버스와 시작 화면 검사 | 유물 수집 게임, 원본 에셋, 확장 도구 |
 
-[루트의 Afterlight UI 예제](../README.md) · [Phaser 유물 수집](../phaser4/README.md) · [공통 생성 명령](../tools/new-game.sh)
-
-Phaser 유물 수집 예제의 원본은 이전 `Phaser 4 개발 구성 점검` 작업의 `0abba47` 커밋이다.
-
-## 공통 스킬 버전
-
-`game-ui-composition`의 [VERSION](../.agents/skills/game-ui-composition/VERSION)을 스킬과 함께 관리한다. 생성기는 스킬 본문과 버전 파일을 복사하고 새 게임의 `.agents/skills-lock.json`에 **스킬 버전**과 **Gamedev Git 커밋**을 남긴다. Godot 프로젝트에는 실무 스킬도, Phaser 프로젝트에는 해당 버전의 공식 스킬도 함께 들어간다.
-
-공통 절차를 수정할 때는 스킬과 VERSION을 한 커밋에서 바꾼다. 이미 만든 게임은 기록된 커밋과 최신 스킬을 비교한다. 새 절차를 적용할 때 본문과 VERSION을 반영하고 해당 게임의 잠금 기록을 갱신한다.
+간소화된 시작 파일은 `core/starters/`에 있다. Phaser 유물 수집 예제의 원본은 이전 `Phaser 4 개발 구성 점검` 작업의 `0abba47` 커밋이다.

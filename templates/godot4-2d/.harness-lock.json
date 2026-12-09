@@ -1,0 +1,20 @@
+{
+  "engine": "godot4",
+  "files": {
+    ".agents/skills/game-ui-composition/SKILL.md": "0eb36c2718c271706b971ba93e091462b433abdec98a940ec8aea79da15f62cf",
+    ".agents/skills/game-ui-composition/VERSION": "1575e1af4a95f12f70b4ee6a6adce8160953d93ea17dc2611b90883ccc3ad3b8",
+    ".agents/skills/game-ui-composition/references/expedition-directory.md": "947348f80a50d3571bf7ad2f897d2bc5f4ed52dac1414da884a12da7c14f2490",
+    ".agents/skills/gamedev-assets/SKILL.md": "4757e20fec03953f307c50eb2728020b8ad271ddf1b5d8bf273545fb052e82e5",
+    ".agents/skills/gamedev-audio/SKILL.md": "fa5860ce70ddade562ef1529a6e90edd9dd5f40ad8ed3525e18d49900c2411be",
+    ".agents/skills/gamedev-data-and-save/SKILL.md": "d0e180f031be40a6335e1317edd973b6876ddd295a5470f6e42b3eba5dd30f6f",
+    ".agents/skills/gamedev-juice-and-vfx/SKILL.md": "e7e60e283621bc34682a30a92368b5cc1e08566dd6b6215a1385a1f64136d78b",
+    ".agents/skills/gamedev-pixel-and-viewport/SKILL.md": "87f3567ea0946068abc5e9d26088911d1afeac1698860aef4a33799856fe71e1",
+    ".agents/skills/gamedev-playtest/SKILL.md": "5477368b1d1fbd8278ce4f10434efb74134a31b468135d7e33842b7bf44f4305",
+    ".agents/skills/gamedev-release/SKILL.md": "1997dcdfc5e45b0dd829c799c0d7eeb968d7f5fab8c203b317c69131741c97a0",
+    ".agents/skills/godot-game-development/SKILL.md": "590796ea6658a60f3f44e4f9851cfe9ff2204389849443b2f07ca22a8b591170",
+    ".agents/skills/pixel-asset-foundry/SKILL.md": "e5af00a0fc6934eb44989b94326148d299282d2092d9a304f817b89fb8d613ce",
+    ".agents/skills/pixelbolt-pixel-art/SKILL.md": "9e71523d33a3a4bed365cf3dc516526d70889fe690e56149d5cab23dc33ebd91",
+    ".agents/skills/pixelbolt-pixel-art/scripts/pb_query.py": "795dd4bbf994a88019492b177bbe351f44ff862f85e2ed06891baba3da115a95",
+    "AGENTS.md": "93a734fe892e5bb9170fc2434c085b0f6902eaf9e4d2d7959da05355b0b59b10"
+  }
+}
