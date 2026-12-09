@@ -27,15 +27,21 @@ bash tools/install-workflow-skills.sh
 - 2D 픽셀 스프라이트·타일·VFX 요청에는 [`$pixel-asset-foundry`](../.agents/skills/pixel-asset-foundry/SKILL.md)를 우선 호출한다. Pixelbolt는 절차형 JSON 레시피 제작에 사용한다.
 - 비픽셀 일러스트·배경·포트레이트·고해상도 UI 요청에는 `generate_gpt_image26.py --mode hq-direct`로 최고 품질 원화를 요청하고 응답 PNG를 후처리 없이 저장한다.
 
-## 엔진 공통과 Godot 실행 기준
+## 프로젝트 스킬 라우팅
 
-공통 스킬은 Godot과 Phaser 스타터에 모두 복사한다. Godot 전용 스킬은 Godot 스타터에서 사용하며, Phaser API는 Phaser 릴리스에 맞는 공식 스킬에서 확인한다.
+루트 `.agents/skills/`의 `gamedev-*`는 양쪽 엔진에서 사용하고 생성된 스타터에도 복사한다. Godot에는 같은 루트의 `godot-*`와 `godot4-gdscript-guardrails`를, Phaser에는 `phaser4/.agents/skills/`의 `phaser4-*` 5개를 조합한다. Phaser에서는 상위 디렉터리의 Godot 전용 스킬을 호출하지 않는다. [Phaser 가드레일 경로 표](../phaser4/AGENTS.md#공통-워크플로-스킬)
+
+Phaser API와 상세 예제는 [API 목차](../phaser4/docs/api-ref/INDEX.md) 또는 가드레일의 `references/`에서 직접 연다. `docs/api-ref/`는 자동 로딩과 기본 `rg` 검색 대상에서 제외된다. [검색 범위와 직접 검색 방법](workspace.md#검색-범위)
 
 | 스킬 | 호출 시점 |
 | --- | --- |
 | [gamedev-assets](../.agents/skills/gamedev-assets/SKILL.md) | 에셋 반입, 라이선스, 런타임 패키징 |
 | [gamedev-playtest](../.agents/skills/gamedev-playtest/SKILL.md) | 대표 플레이, 입력과 플랫폼별 QA |
 | [gamedev-release](../.agents/skills/gamedev-release/SKILL.md) | 배포 빌드 승인, 게시와 롤백 |
+| [gamedev-pixel-and-viewport](../.agents/skills/gamedev-pixel-and-viewport/SKILL.md) | 픽셀 배율, 화면 안전 영역과 조작 |
+| [gamedev-audio](../.agents/skills/gamedev-audio/SKILL.md) | 채널, 보이스 상한과 복귀 |
+| [gamedev-juice-and-vfx](../.agents/skills/gamedev-juice-and-vfx/SKILL.md) | 타격 연출과 가독성 |
+| [gamedev-data-and-save](../.agents/skills/gamedev-data-and-save/SKILL.md) | 밸런스 데이터, 저장 이관과 복구 |
 | [godot4-gdscript-guardrails](../.agents/skills/godot4-gdscript-guardrails/SKILL.md) | GDScript 타입·문법·Godot 4 API |
 | [godot-scene-resource-safety](../.agents/skills/godot-scene-resource-safety/SKILL.md) | 씬·리소스 직렬화, ID·UID 참조 |
 | [godot-headless-playtest](../.agents/skills/godot-headless-playtest/SKILL.md) | Godot 파싱·임포트·자동 시뮬레이션과 로그 |

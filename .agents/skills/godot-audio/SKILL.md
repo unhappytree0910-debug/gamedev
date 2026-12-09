@@ -1,37 +1,12 @@
 ---
 name: godot-audio
-description: Use for Godot audio buses, music and SFX playback, mixing, voice pools or playback variation. Skip for source asset licensing, visual effects and persistence schemas.
+description: Use for Godot 4 AudioBusLayout, AudioServer, AudioStreamPlayer voice pools, or verifying Godot Web audio.
 ---
 
 # Godot 오디오
 
-- 에디터의 Audio 패널에서 프로젝트 `AudioBusLayout`을 저장한다. `BGM`과 `SFX`는 `Master`로 보낸다. 플레이어 분류와 UI 볼륨 제어가 같은 버스를 사용하게 한다. 설정 저장은 [godot-data-save](../godot-data-save/SKILL.md)에 위임한다.
-- 반복 호출되는 짧은 효과는 미리 배치한 `AudioStreamPlayer`를 풀로 쓴다. 공간 효과는 `AudioStreamPlayer2D`를 사용한다. 아래 예시는 풀이 가득 차면 새 효과를 건너뛴다. 중요한 큐는 별도 채널을 가진다.
-- 음 높이·볼륨 변형은 재생할 보이스마다 적용한다. 연출 RNG는 게임 판정의 RNG와 분리한다. 기준 검토 영상은 같은 시드를 사용한다.
+채널 계층, 보이스 상한, 변주와 복귀 정책은 [게임 오디오](../gamedev-audio/SKILL.md)를 따른다.
 
-```gdscript
-extends Node
-
-@onready var voices: Array[Node] = $SfxPool.get_children()
-var cue_rng := RandomNumberGenerator.new()
-
-func play_sfx(clip: AudioStream) -> bool:
-    if clip == null:
-        return false
-    for node in voices:
-        var voice := node as AudioStreamPlayer
-        if voice == null or voice.playing:
-            continue
-        voice.bus = &"SFX"
-        voice.stream = clip
-        voice.pitch_scale = cue_rng.randf_range(0.95, 1.05)
-        voice.volume_db = cue_rng.randf_range(-9.0, -6.0)
-        voice.play()
-        return true
-    return false
-```
-
-## Fail / Reject Conditions
-
-- SFX/BGM 컨트롤이 다른 버스를 변경하거나 동시 효과 재생이 이전 재생을 의도치 않게 중단한다.
-- 클리핑, 재시작 후 중복 재생, Web의 첫 사용자 제스처 이후 무음, 또는 음소거·일시정지·장치 복귀 오류가 대상에서 재현된다.
+- Audio 패널에서 프로젝트 `AudioBusLayout`을 저장한다. `BGM`, `SFX`, `UI`는 `Master`로 보내고 `AudioStreamPlayer.bus`와 메뉴 컨트롤이 같은 버스를 가리키게 한다. `AudioServer.get_bus_index()`가 음수면 설정 누락으로 처리한다. 사용자 선형 슬라이더는 `linear_to_db()`로 바꿔 `set_bus_volume_db()`에 전달하고 무음은 `set_bus_mute()`로 제어한다. 설정 저장은 [Godot 저장](../godot-data-save/SKILL.md)을 따른다.
+- 짧은 비공간 효과는 미리 배치한 `AudioStreamPlayer` 풀에 할당하고 공간 효과는 `AudioStreamPlayer2D`로 재생한다. 재사용할 노드에 `stream`, `bus`, `pitch_scale`, `volume_db`를 지정한다. 클립별 활성 보이스와 중요 큐는 호출 계층에서 분리한다. [GDScript 풀 예제](references/voice-pool.md)
+- BGM 소유자가 AutoLoad일 때 씬이 같은 루프를 다시 시작하지 않게 한다. 창 이탈의 임시 정지에는 `stream_paused`를 사용하고 복귀할 때 사용자 음소거를 복원한다. 헤드리스에서는 노드·버스·재시작 상태를 확인한다. 실제 소리, 첫 사용자 제스처 후 Godot Web 재생, 장치 전환·복귀는 대상에서 확인한다.

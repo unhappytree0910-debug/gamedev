@@ -56,7 +56,8 @@ trap 'rm -rf -- "$stage"' EXIT
 git -C "$root" archive "$revision:templates/design" | tar -xf - -C "$stage"
 git -C "$root" archive "$revision:$tree" | tar -xf - -C "$stage"
 
-skills=(game-ui-composition pixel-asset-foundry gamedev-assets gamedev-playtest gamedev-release)
+skills=(game-ui-composition pixel-asset-foundry gamedev-assets gamedev-playtest gamedev-release
+    gamedev-pixel-and-viewport gamedev-audio gamedev-juice-and-vfx gamedev-data-and-save)
 if [[ "$engine" == godot ]]; then
     skills+=(godot-game-development godot4-gdscript-guardrails godot-scene-resource-safety
         godot-headless-playtest godot-audio godot-input-viewport godot-vfx-shaders godot-data-save)
@@ -77,9 +78,13 @@ if [[ "$engine" == godot ]]; then
     fi
     sed -i "s/^config\/name=.*/config\/name=\"$game_name\"/" "$stage/project.godot"
 else
+    phaser_skills=(phaser4-guardrails phaser4-lifecycle-scenes phaser4-rendering-vfx
+        phaser4-physics phaser4-world-viewport-input)
     phaser_files=(phaser4/.nvmrc phaser4/.gitignore phaser4/tsconfig.json phaser4/vite.config.ts
-        phaser4/index.html phaser4/src phaser4/.agents/skills)
+        phaser4/index.html phaser4/src phaser4/docs/api-ref phaser4/licenses/phaser-skills-LICENSE.md
+        "${phaser_skills[@]/#/phaser4/.agents/skills/}")
     git -C "$root" archive "$revision" "${phaser_files[@]}" | tar -xf - -C "$stage" --strip-components=1
+    skills+=("${phaser_skills[@]}")
     python3 - "$stage" "$game_name" <<'PY'
 from pathlib import Path
 import json

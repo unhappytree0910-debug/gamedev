@@ -42,5 +42,6 @@ npm run setup:cloud -- --editors
 
 - `src/main.ts`가 Phaser 엔진과 화면을 부팅합니다. 캔버스를 누르거나 Space를 입력하면 표시 상태가 바뀝니다.
 - `assets/library/`에 UI, 던전, 플랫포머, 효과음, 징글, 파티클 샘플 팩이 있습니다. 선택 목록은 `assets/runtime.json`에 있고 런타임 파일은 `public/assets/sandbox/`에 생성됩니다.
-- `.agents/skills/`에는 엔진과 같은 버전의 Phaser 공식 스킬 28개와 에셋·플레이테스트·릴리스 스킬이 있습니다. `game-ui-composition`은 Gamedev 저장소 루트 또는 생성한 게임의 `.agents/skills/`에서 찾습니다.
+- `.agents/skills/`에는 Phaser 전용 가드레일 5개가 있습니다. 일반 API와 옵션표는 [API 목차](docs/api-ref/INDEX.md)에서 찾아 엽니다. 공통 스킬은 Gamedev 저장소 루트 또는 생성한 게임의 `.agents/skills/`에 있습니다.
+- 하네스에서 작업할 때는 Phaser 전용 스킬과 루트 `gamedev-*`를 조합합니다. 루트 `.rgignore`가 API 아카이브와 에셋 라이브러리를 기본 검색에서 제외하므로 필요한 문서는 정확한 경로로 엽니다. [스킬 경로 표](AGENTS.md#공통-워크플로-스킬) · [검색 범위](../docs/workspace.md#검색-범위)
 - [에셋 제작·라이선스](docs/assets.md), [편집 도구·플랫폼](docs/toolchain.md), [QA·배포](docs/quality.md)에서 작업 흐름을 확인할 수 있습니다.

@@ -18,3 +18,5 @@ bash tools/verify-starters.sh godot-pixel
 ```
 
 기본 Godot과 Phaser 스모크 화면에서는 화면의 입력을 한 번 더 실행하면 초기 상태로 돌아옵니다. Web 검증은 화면 크기와 렌더러를 바꿔 같은 입력을 재생합니다. [작업공간 안내](docs/workspace.md) · [공통 작업 지침](AGENTS.md) · [폰트와 라이선스](assets/README.md)
+
+스킬은 루트의 공통 `gamedev-*`, 루트의 Godot 전용 스킬, `phaser4/`의 `phaser4-*`로 구성됩니다. 루트 `.rgignore`는 에셋 라이브러리와 Phaser API 아카이브 같은 참고 자료를 기본 검색에서 제외합니다. [스킬 라우팅](docs/workflow-skills.md#프로젝트-스킬-라우팅) · [검색 범위](docs/workspace.md#검색-범위) · [스킬 품질 게이트](docs/quality-gates.md#스킬-헬스체크)

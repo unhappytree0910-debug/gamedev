@@ -1,0 +1,14 @@
+# Pixelbolt's bundled examples, documentation, and recipe schemas.
+/.agents/skills/pixelbolt-pixel-art/examples/
+/.agents/skills/pixelbolt-pixel-art/docs/
+/.agents/skills/pixelbolt-pixel-art/schema.json
+/.agents/skills/pixelbolt-pixel-art/*.schema.json
+
+# Asset library, Phaser API archive, and visual evidence.
+/phaser4/assets/library/
+/phaser4/docs/api-ref/
+/evidence/
+
+# Binary audio and Godot's generated Ogg import sidecars.
+*.ogg
+*.ogg.import
