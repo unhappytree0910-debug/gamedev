@@ -2,4 +2,5 @@
 
 - 이 프로젝트 폴더에서 작업한다. Node와 npm 의존성은 `.nvmrc`와 `package-lock.json`을 사용하고, 설치 및 검증 명령은 [README](README.md)를 따른다.
 - 실행 진입점은 `src/main.ts`다. Phaser API는 설치된 타입과 같은 릴리스의 [.agents/skills](.agents/skills/)를 확인한다.
-- 화면 설계에는 [game-ui-composition](.agents/skills/game-ui-composition/SKILL.md)을 사용한다. 조작, 목표, 결과, 재시작을 실행할 수 있는 한 판을 만들고 배포 빌드에서 해당 입력을 확인한다.
+- 새 게임의 첫 시안은 플레이 중 가장 오래 보는 장면에서 시작한다. [game-ui-composition](.agents/skills/game-ui-composition/SKILL.md)에 따라 대표 화면비의 플레이 공간과 가리면 안 되는 영역을 정한 뒤 HUD를 배치한다. Phaser의 구현 방식은 프로젝트 문서에 기록한다.
+- 조작, 목표, 결과, 재시작을 실행할 수 있는 한 판을 만들고 배포 빌드에서 해당 입력을 확인한다.

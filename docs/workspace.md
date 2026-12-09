@@ -47,10 +47,12 @@ bash tools/new-game.sh phaser4 relic-hunt --example
 
 [루트의 Afterlight UI 예제](../README.md) · [Phaser 유물 수집](../phaser4/README.md) · [공통 생성 명령](../tools/new-game.sh)
 
+새 게임의 화면 설계는 생성된 프로젝트의 `AGENTS.md`와 [game-ui-composition](../.agents/skills/game-ui-composition/SKILL.md)에서 시작한다. 플레이 중 가장 오래 보는 장면의 구도와 입력에 대한 반응은 공통 스킬에 정의하고, 엔진별 구현 방식은 프로젝트 문서에 기록한다. Afterlight의 탐사 디렉터리는 [임무 선택과 비교](../.agents/skills/game-ui-composition/references/expedition-directory.md), Phaser 유물 수집은 [기존 보드의 조작 HUD와 일시정지](../phaser4/docs/ui-pipeline/relic-hunt.md)에 적합한 사례다.
+
 Phaser 유물 수집 예제의 원본은 이전 `Phaser 4 개발 구성 점검` 작업의 `0abba47` 커밋이다.
 
 ## 공통 스킬 버전
 
-`game-ui-composition`의 [VERSION](../.agents/skills/game-ui-composition/VERSION)을 스킬과 함께 관리한다. 생성기는 스킬 본문과 버전 파일을 복사하고 새 게임의 `.agents/skills-lock.json`에 **스킬 버전**과 **Gamedev Git 커밋**을 남긴다. Godot 프로젝트에는 실무 스킬도, Phaser 프로젝트에는 해당 버전의 공식 스킬도 함께 들어간다.
+`game-ui-composition`의 [VERSION](../.agents/skills/game-ui-composition/VERSION)을 스킬과 함께 관리한다. 생성기는 스킬 본문과 버전 파일을 복사하고 새 게임의 `.agents/skills-lock.json`에 **스킬 버전**과 **Gamedev Git 커밋**을 남긴다. 스타터 검증은 생성한 프로젝트의 본문·버전 파일과 잠금 기록을 원본과 대조한다. Godot 프로젝트에는 실무 스킬도, Phaser 프로젝트에는 해당 버전의 공식 스킬도 함께 들어간다.
 
 공통 절차를 수정할 때는 스킬과 VERSION을 한 커밋에서 바꾼다. 이미 만든 게임은 기록된 커밋과 최신 스킬을 비교한다. 새 절차를 적용할 때 본문과 VERSION을 반영하고 해당 게임의 잠금 기록을 갱신한다.

@@ -14,6 +14,26 @@ trap 'rm -rf -- "$projects"' EXIT
 starter=$(bash tools/new-game.sh "$engine_type" StarterCheck "$projects")
 example=$(bash tools/new-game.sh "$engine_type" ExampleCheck "$projects" --example)
 
+cmp "templates/$engine_type/AGENTS.md" "$starter/AGENTS.md"
+shared_skill=.agents/skills/game-ui-composition
+for project in "$starter" "$example"; do
+    cmp "$shared_skill/SKILL.md" "$project/$shared_skill/SKILL.md"
+    cmp "$shared_skill/VERSION" "$project/$shared_skill/VERSION"
+done
+python3 - "$(git rev-parse HEAD)" "$(<"$shared_skill/VERSION")" "$starter" "$example" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+revision, version, *projects = sys.argv[1:]
+for project in projects:
+    lock_path = Path(project) / ".agents/skills-lock.json"
+    lock = json.loads(lock_path.read_text())
+    if lock["gamedev_commit"] != revision or lock["skills"]["game-ui-composition"] != version:
+        raise SystemExit(f"{lock_path} does not record game-ui-composition {version} at {revision}")
+    print(f"{Path(project).name}: game-ui-composition {version}")
+PY
+
 if [[ "$engine_type" == godot ]]; then
     engine=$(python3 tools/install-godot.py)
     "$engine" --headless --path "$starter" --quit-after 2
