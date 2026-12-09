@@ -89,7 +89,7 @@ fi
 
 harness_source="$stage/.harness-source"
 mkdir "$harness_source"
-git -C "$root" archive "$revision" core/skills core/AGENTS.template.md scripts/sync_harness.py \
+git -C "$root" archive "$revision" core/skills core/AGENTS.template.md core/contracts/default-pixel-2d.contract.json scripts/sync_harness.py \
     | tar -xf - -C "$harness_source"
 python3 "$harness_source/scripts/sync_harness.py" --engine "$harness_engine" --target "$stage"
 rm -rf -- "$harness_source"

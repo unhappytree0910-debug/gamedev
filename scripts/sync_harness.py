@@ -18,6 +18,8 @@ ENGINES = ("godot4", "phaser4")
 SKILLS = Path(".agents/skills")
 GUIDE = Path("AGENTS.md")
 LOCK = Path(".harness-lock.json")
+CONTRACT = Path("design/art.contract.json")
+DEFAULT_CONTRACT = ROOT / "core/contracts/default-pixel-2d.contract.json"
 SECTION = re.compile(
     r"^<!-- engine: (godot4|phaser4) -->\n(.*?)^<!-- /engine -->\n",
     re.MULTILINE | re.DOTALL,
@@ -36,13 +38,15 @@ def kind(path):
     return "other"
 
 
-def scan(directory):
+def scan(directory, *, ignore_bytecode=False):
     """List descendants without following links."""
     for entry in sorted(directory.iterdir()):
         entry_kind = kind(entry)
+        if ignore_bytecode and entry.name == "__pycache__" and entry_kind == "directory":
+            continue
         yield entry, entry_kind
         if entry_kind == "directory":
-            yield from scan(entry)
+            yield from scan(entry, ignore_bytecode=ignore_bytecode)
 
 
 def manifest(engine):
@@ -58,7 +62,7 @@ def manifest(engine):
         source = ROOT / "core/skills" / category
         if kind(source) != "directory":
             raise ValueError(f"Expected a skill directory at {source}")
-        for item, item_kind in scan(source):
+        for item, item_kind in scan(source, ignore_bytecode=True):
             relative = item.relative_to(source)
             name = relative.parts[0]
             if len(relative.parts) == 1 and item_kind != "directory":
@@ -116,7 +120,17 @@ def sync(engine, target, check):
     try:
         # Lock the project directory so check mode can stay read-only.
         fcntl.flock(descriptor, fcntl.LOCK_SH if check else fcntl.LOCK_EX)
-        reconcile(target, *manifest(engine), check)
+        files, directories = manifest(engine)
+        contract = target / CONTRACT
+        if kind(contract.parent) not in {"directory", "missing"}:
+            raise ValueError(f"Expected a real directory at {contract.parent}")
+        contract_kind = kind(contract)
+        if contract_kind != "file" and (check or contract_kind != "missing"):
+            raise ValueError(f"Expected a project art contract at {contract}")
+        reconcile(target, files, directories, check)
+        if contract_kind == "missing":
+            contract.parent.mkdir(exist_ok=True)
+            write_file(contract, DEFAULT_CONTRACT.read_bytes())
     finally:
         os.close(descriptor)
 

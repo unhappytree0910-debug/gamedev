@@ -46,3 +46,5 @@ npm run setup:cloud -- --editors
 - `.agents/skills/`에는 엔진과 같은 버전의 `phaser4-*` 공식 스킬 28개, `game-ui-composition` 등 공통 스킬과 에셋 파이프라인 스킬이 있습니다.
 - 유물 수집 게임의 UI 개편, Figma 대응, 전후 캡처와 재현 명령을 확인할 수 있습니다. [UI 파이프라인 적용 결과](docs/ui-pipeline/final-report.md)
 - [에셋 제작·라이선스](docs/assets.md), [편집 도구·플랫폼](docs/toolchain.md), [QA·배포](docs/quality.md)에서 작업 흐름을 확인할 수 있습니다.
+
+`npm run test:sensory`는 SwiftShader의 캔버스 캡처와 컨택트 시트를 생성한다. 작업 완료 전 실행할 하드 게이트는 [품질 게이트](../../docs/quality-gates.md)를 따른다.

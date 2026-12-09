@@ -7,14 +7,17 @@ if (( $# > 3 )); then
 fi
 
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-STITCHER="$PROJECT_DIR/../../core/validators/stitch_contact_sheet.py"
+STITCHER="${HARNESS_STITCHER:-$PROJECT_DIR/../../core/validators/stitch_contact_sheet.py}"
+PYTHON_BIN="${PYTHON_BIN:-python3}"
 scene_args=()
 display_args=()
 if (( $# == 0 )); then
     scene_args+=(--harness-scene=res://tests/scenarios/sensory_smoke.tscn)
-    display_args+=(--resolution 640x360)
 elif (( $# == 3 )); then
     scene_args+=("--harness-scene=$3")
+fi
+if (( $# == 0 )) || [[ "${3:-}" == res://tests/scenarios/sensory_smoke.tscn ]]; then
+    display_args+=(--resolution 640x360)
 fi
 scenario="$(realpath -- "${1:-$PROJECT_DIR/tests/scenarios/smoke_sensory.json}")"
 if (( $# >= 2 )); then
@@ -26,8 +29,10 @@ else
 fi
 printf 'Sensory playtest output: %s\n' "$out"
 
+rm -f -- "$out/contact_sheet.png" "$out/frames_meta.json" "$out/telemetry.json"
+
 # Leave startup time for scenarios longer than the default watchdog.
-quit_after="$(python3 - "$scenario" <<'PY'
+quit_after="$("$PYTHON_BIN" - "$scenario" <<'PY'
 import json
 import sys
 
@@ -40,12 +45,17 @@ except (AttributeError, OSError, TypeError, ValueError, OverflowError):
 PY
 )"
 
+status=0
 XDG_DATA_HOME="$out/.godot-data" XDG_CACHE_HOME="$out/.godot-cache" \
     LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" "${GODOT_BIN:-godot}" \
     --path "$PROJECT_DIR" --rendering-method gl_compatibility --rendering-driver opengl3 \
     --audio-driver Dummy --fixed-fps 60 --debug-collisions --quit-after "$quit_after" \
     "${display_args[@]}" --script res://tests/harness_entry.gd -- \
-    "--harness-scenario=$scenario" "--harness-out=$out" "${scene_args[@]}"
+    "--harness-scenario=$scenario" "--harness-out=$out" "${scene_args[@]}" || status=$?
 
-python3 "$STITCHER" --frames-dir "$out" --meta "$out/frames_meta.json" \
-    --out "$out/contact_sheet.png"
+if [[ -f "$out/frames_meta.json" ]]; then
+    "$PYTHON_BIN" "$STITCHER" --frames-dir "$out" --meta "$out/frames_meta.json" \
+        --out "$out/contact_sheet.png" || status=1
+fi
+[[ -s "$out/contact_sheet.png" && -s "$out/telemetry.json" ]] || status=1
+exit "$status"

@@ -1,0 +1,39 @@
+{
+  "name": "smoke_sensory",
+  "total_frames": 180,
+  "inputs": [
+    { "frame": 15, "action": "right", "pressed": true },
+    { "frame": 35, "action": "jump", "pressed": true },
+    { "frame": 36, "action": "jump", "pressed": false },
+    { "frame": 45, "action": "KeyX", "pressed": true },
+    { "frame": 56, "action": "KeyX", "pressed": false },
+    { "frame": 90, "action": "right", "pressed": false },
+    { "frame": 100, "action": 37, "pressed": true },
+    { "frame": 135, "action": 37, "pressed": false }
+  ],
+  "captures": [
+    { "frame": 15, "label": "Ready on the floor" },
+    { "frame": 30, "label": "Moving right" },
+    { "frame": 40, "label": "Jumping" },
+    { "frame": 50, "label": "Attacking in the air" },
+    { "frame": 65, "label": "Descending" },
+    { "frame": 90, "label": "Landed" },
+    { "frame": 115, "label": "Returning left" },
+    { "frame": 135, "label": "End of left input" },
+    { "frame": 180, "label": "Settled" }
+  ],
+  "assertions": [
+    { "frame": 0, "name": "Sensory scene is active", "path": "sceneKey", "op": "eq", "value": "SensoryScene" },
+    { "frame": 0, "name": "Player and floor bodies exist", "path": "physicsBodyCount", "op": "eq", "value": 2 },
+    { "frame": 15, "name": "Player starts grounded", "path": "player.grounded", "op": "eq", "value": true },
+    { "frame": 30, "name": "Right input moves player", "path": "player.x", "op": "gt", "value": 200 },
+    { "frame": 40, "name": "Jump raises player", "path": "player.y", "op": "lt", "value": 400 },
+    { "frame": 50, "name": "Attack appears in the air", "path": "player.attacking", "op": "eq", "value": true },
+    { "frame": 65, "name": "Attack pulse expires in simulation time", "path": "player.attacking", "op": "eq", "value": false },
+    { "frame": 90, "name": "Player lands", "path": "player.grounded", "op": "eq", "value": true },
+    { "frame": 115, "name": "Left key sets negative velocity", "path": "player.velocityX", "op": "lt", "value": 0 },
+    { "frame": 180, "name": "Released inputs stop horizontal movement", "path": "player.velocityX", "op": "eq", "value": 0 },
+    { "frame": 180, "name": "Held attack triggers once", "path": "player.attacks", "op": "eq", "value": 1 },
+    { "frame": 180, "name": "All physics nodes are attached", "path": "orphanNodes", "op": "eq", "value": 0 }
+  ]
+}

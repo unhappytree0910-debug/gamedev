@@ -191,3 +191,17 @@ def test_concurrent_syncs_leave_a_complete_bundle(tmp_path):
 
     engine = json.loads((target / LOCK).read_text())["engine"]
     succeed(deploy(target, engine, check=True))
+
+
+def test_sync_seeds_default_and_preserves_project_art_contract(tmp_path):
+    target = tmp_path / "game"
+    contract = target / "design/art.contract.json"
+    succeed(deploy(target, "godot4"))
+    assert contract.read_bytes() == (ROOT / "core/contracts/default-pixel-2d.contract.json").read_bytes()
+
+    custom = json.loads(contract.read_bytes())
+    custom["ppu"] *= 2
+    contract.write_text(json.dumps(custom))
+    succeed(deploy(target, "phaser4"))
+    succeed(deploy(target, "phaser4", check=True))
+    assert json.loads(contract.read_bytes()) == custom

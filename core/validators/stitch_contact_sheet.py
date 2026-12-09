@@ -6,9 +6,10 @@ import json
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps, PngImagePlugin
 
 GRID_SIZE = 3
+CAPTURE_REGIONS_KEY = "harness_capture_regions"
 PADDING = 6
 CELL_BACKGROUND = (16, 20, 27)
 
@@ -63,16 +64,24 @@ def stitch(frames_dir: Path, meta_path: Path, output: Path, allow_solid: bool = 
     sheet = Image.new("RGB", (cell_width * GRID_SIZE, cell_height * GRID_SIZE), CELL_BACKGROUND)
     draw = ImageDraw.Draw(sheet, "RGBA")
 
+    regions = []
     for cell, ((frame, badge), (left, top, _, _)) in enumerate(zip(frames, badge_boxes)):
         x = (cell % GRID_SIZE) * cell_width
         y = (cell // GRID_SIZE) * cell_height
         resized = ImageOps.contain(frame, (cell_width, cell_height), Image.Resampling.NEAREST)
-        sheet.paste(resized, (x + (cell_width - resized.width) // 2, y + (cell_height - resized.height) // 2))
+        image_x = x + (cell_width - resized.width) // 2
+        image_y = y + (cell_height - resized.height) // 2
+        sheet.paste(resized, (image_x, image_y))
+        visible_y = max(image_y, y + bar_height)
+        if visible_y < image_y + resized.height:
+            regions.append((image_x, visible_y, image_x + resized.width, image_y + resized.height))
         draw.rectangle((x, y, x + cell_width - 1, y + bar_height - 1), fill=(0, 0, 0, 176))
         draw.text((x + PADDING - left, y + PADDING - top), badge, font=font, fill=(255, 255, 255))
 
     output.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(output, format="PNG")
+    metadata = PngImagePlugin.PngInfo()
+    metadata.add_text(CAPTURE_REGIONS_KEY, json.dumps(regions))
+    sheet.save(output, format="PNG", pnginfo=metadata)
 
 
 def main() -> int:

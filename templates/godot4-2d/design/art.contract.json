@@ -1,0 +1,18 @@
+{
+  "base_viewport": [320, 180],
+  "ppu": 16,
+  "palette_hex": ["#181425", "#262B44", "#3A4466", "#5A6988", "#8B9BB4", "#C0CBDC", "#FFFFFF", "#B13E53", "#EF7D57", "#FFCD75", "#38B764", "#257179", "#41A6F6"],
+  "max_delta_e": 3.5,
+  "alpha_mode": "binary",
+  "max_alpha_fringe_ratio": 0.005,
+  "max_baseline_jitter_px": 1,
+  "routing": {
+    "character": "pixel-asset-foundry",
+    "animation": "pixel-asset-foundry",
+    "illustration": "pixel-asset-foundry",
+    "tile": "pixelbolt",
+    "item": "pixelbolt",
+    "icon": "pixelbolt",
+    "vfx": "pixelbolt"
+  }
+}

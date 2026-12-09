@@ -47,3 +47,5 @@ bash tools/diagnose-layout.sh
 ```
 
 [최종 검증 보고서](design/final-report.md) · [체크포인트와 재개 기록](design/checkpoints.md) · [에셋 출처와 라이선스](assets/README.md) · [에이전트 지침](AGENTS.md)
+
+감각 플레이테스트 및 작업 완료 전 하드 게이트 실행은 [품질 게이트](../../docs/quality-gates.md)를 따른다.
