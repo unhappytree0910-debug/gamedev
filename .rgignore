@@ -12,3 +12,6 @@
 # Binary audio and Godot's generated Ogg import sidecars.
 *.ogg
 *.ogg.import
+
+# Vendored upstream reference material.
+/vendor/
