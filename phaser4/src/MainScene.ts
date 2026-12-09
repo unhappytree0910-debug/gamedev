@@ -31,10 +31,12 @@ export class MainScene extends Phaser.Scene {
   private relics = new Map<string, Phaser.GameObjects.Image>();
   private hero!: Phaser.GameObjects.Image;
   private collectedTiles!: Phaser.GameObjects.Graphics;
+  private portraitMarkers!: Phaser.GameObjects.Graphics;
   private pickupMarks!: Phaser.GameObjects.Graphics;
   private blockedMove!: Phaser.GameObjects.Graphics;
   private sparks = new Set<Phaser.GameObjects.Image>();
   private motion = matchMedia("(prefers-reduced-motion: reduce)");
+  private portrait = matchMedia("(max-width: 530px) and (orientation: portrait)");
 
   constructor(private callbacks: SandboxCallbacks) {
     super("sandbox");
@@ -61,9 +63,15 @@ export class MainScene extends Phaser.Scene {
     }
     this.drawBoard();
     this.collectedTiles = this.add.graphics().setDepth(1);
+    this.portraitMarkers = this.add.graphics().setVisible(this.portrait.matches);
     this.pickupMarks = this.add.graphics().setDepth(3);
     this.blockedMove = this.add.graphics().setDepth(3);
     this.hero = this.add.image(...point(origin.x, origin.y), "sandbox", "hero").setScale(1.9).setDepth(2);
+    const updateMarkerVisibility = () => this.portraitMarkers.setVisible(this.portrait.matches);
+    this.portrait.addEventListener("change", updateMarkerVisibility);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.portrait.removeEventListener("change", updateMarkerVisibility);
+    });
     this.resetBoard();
     this.setView("ready");
   }
@@ -89,6 +97,15 @@ export class MainScene extends Phaser.Scene {
     }
   }
 
+  private drawPortraitMarkers() {
+    const markers = this.portraitMarkers.clear();
+    for (const relic of this.relics.values()) {
+      markers.fillStyle(0x1a5562, 0.85).fillCircle(relic.x, relic.y, 11);
+    }
+    const [x, y] = point(this.cell.x, this.cell.y);
+    markers.lineStyle(1.5, 0xffe4a6, 0.9).strokeRoundedRect(x - 13, y - 13, 26, 26, 4);
+  }
+
   private setView(view: View) {
     this.view = view;
     this.callbacks.onView(view);
@@ -108,6 +125,7 @@ export class MainScene extends Phaser.Scene {
       const relic = this.add.image(x, y, "sandbox", "relic").setScale(1.65);
       this.relics.set(`${cell.x},${cell.y}`, relic);
     }
+    this.drawPortraitMarkers();
     this.callbacks.onScore(0, relicCells.length);
   }
 
@@ -152,9 +170,10 @@ export class MainScene extends Phaser.Scene {
     this.hero.setPosition(...point(x, y));
     if (dx) this.hero.setFlipX(dx < 0);
     const relic = this.relics.get(key);
+    this.relics.delete(key);
+    this.drawPortraitMarkers();
     if (!relic) return;
     relic.destroy();
-    this.relics.delete(key);
     const [px, py] = point(x, y);
     this.collectedTiles.lineStyle(1, 0x78cfc5, 0.85)
       .strokeRoundedRect(px - 14, py - 14, 28, 28, 4);

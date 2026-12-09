@@ -60,6 +60,10 @@ Phaser 유물 수집 예제의 원본은 이전 `Phaser 4 개발 구성 점검` 
 - 이전 플레이 캡처의 세 패드와 상단 HUD를 기준으로 삼았다. 플레이 중 타이머와 진행도가 패드를 가리지 않았고, 결과가 뜰 때 마지막 입력의 패드 표시만 사라졌다. 결과 카드의 중앙 배치를 유지하고 입력을 받은 패드의 테두리와 텍스트를 남겨 카드가 열려도 입력 결과를 함께 읽을 수 있게 했다. [이전 플레이](../evidence/runtime/before-motion-review/relay-playing-portrait.webp) · [이전 결과](../evidence/runtime/before-motion-review/relay-complete.webp) · [현재 세로 성공](../evidence/runtime/relay-complete.webp) · [현재 가로 오입력](../evidence/runtime/relay-missed-landscape.webp)
 - Chromium 세로 390×844에서 `2`와 `1`을 연속 입력해 두 모션 설정의 표시를 비교했다. 입력 직후 누른 패드가 `SENT`로, 다음 패드가 `LIT`으로 바뀌는 동일한 전환을 확인했다. 프레임은 패드 라벨 영역을 발췌했으며, 시간은 첫 입력을 기준으로 표시했다. 데스크톱과 모바일 두 방향에서 같은 성공 경로와 오입력·재시작도 검수했다. [연속 프레임](../evidence/runtime/relay-motion-sequence.webp) · [데스크톱](../evidence/runtime/relay-playing-desktop.webp) · [세로](../evidence/runtime/relay-playing-portrait.webp) · [가로](../evidence/runtime/relay-playing-landscape.webp)
 
+## 시각 레퍼런스 선택
+
+사용자가 레퍼런스를 고르는 작업은 기준 캡처와 후보를 제시하고, 선택한 방향과 검수 기준을 프로젝트 문서에 기록하는 순서로 진행한다. 공통 스킬은 후보 선정과 비교 절차를 제공한다. Godot과 Phaser 스타터에서 같은 절차를 사용하고, 화면별 결정과 실행 캡처는 각 프로젝트에서 관리한다. [공통 절차](../.agents/skills/game-ui-composition/SKILL.md#사용자가-고르는-시각-레퍼런스) · [첫 Phaser 선택 기록](../phaser4/docs/ui-pipeline/portrait-references.md)
+
 ## 공통 스킬 버전
 
 `game-ui-composition`의 [VERSION](../.agents/skills/game-ui-composition/VERSION)을 스킬과 함께 관리한다. 생성기는 스킬 본문과 버전 파일을 복사하고 새 게임의 `.agents/skills-lock.json`에 **스킬 버전**과 **Gamedev Git 커밋**을 남긴다. 스타터 검증은 생성한 프로젝트의 본문·버전 파일과 잠금 기록을 원본과 대조한다. Godot 프로젝트에는 실무 스킬도, Phaser 프로젝트에는 해당 버전의 공식 스킬도 함께 들어간다.

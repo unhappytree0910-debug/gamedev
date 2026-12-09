@@ -81,6 +81,10 @@ test("keeps the board and touch controls clear through rotation, completion and 
   await activate("오른쪽으로 이동");
   await expect(page.locator("#score")).toHaveText("1 / 3");
   await fit();
+  const canvas = await page.locator("#game canvas").boundingBox();
+  const upButton = await page.getByRole("button", { name: "위로 이동" }).boundingBox();
+  if (!canvas || !upButton) throw new Error("Missing the portrait board or the direction button");
+  expect(upButton.y - (canvas.y + canvas.height)).toBeLessThanOrEqual(20);
   await page.setViewportSize({ width: 844, height: 390 });
   await page.locator("html").evaluate((root) => {
     root.style.setProperty("--safe-left", "44px");

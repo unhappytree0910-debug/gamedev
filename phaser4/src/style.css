@@ -216,3 +216,49 @@ dialog .score { border-block: 1px solid var(--ui-border); padding-block: 12px; }
   .dpad button[data-direction="down"] { grid-area: 2 / 2; }
   .dpad button[data-direction="right"] { grid-area: 2 / 3; }
 }
+
+@media (max-width: 530px) and (orientation: portrait) {
+  body {
+    background:
+      linear-gradient(180deg, #101617e8, #111819a8 36%, #101617ed 74%, #101617),
+      url("./ui/ruins.webp") center top / cover no-repeat;
+  }
+  .layout {
+    height: auto;
+    min-height: 100dvh;
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    gap: 8px;
+    padding-bottom: max(var(--safe-bottom), 6dvh);
+  }
+  .stage {
+    z-index: 1;
+    aspect-ratio: 384 / 248;
+    overflow: visible;
+    border: 0;
+    background: #0a1117;
+    box-shadow: 0 12px 32px #090d0e99;
+  }
+  #game { border-radius: var(--ui-radius-panel); }
+  .stage:has(.briefing:not(.briefing-offscreen, .briefing-complete)) #game {
+    filter: brightness(0.55);
+  }
+  .briefing { box-shadow: 0 14px 34px #090905b8; }
+  .briefing-complete {
+    position: absolute;
+    inset-block-start: calc(100% + 8px);
+    margin: 0;
+  }
+  .layout:has(.briefing-complete) .controller { visibility: hidden; }
+  .controller { flex-direction: column-reverse; gap: 8px; }
+  .dpad .quiet {
+    border-color: #57676a;
+    background: #263438;
+    color: #f3f8f2;
+  }
+  button { -webkit-tap-highlight-color: transparent; }
+  dialog { padding: 12px; }
+  #pause-description { margin-block: 4px 8px; }
+  dialog .score { padding-block: 8px; }
+  .dialog-actions { margin-top: 10px; }
+}
