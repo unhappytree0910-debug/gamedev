@@ -43,26 +43,57 @@ test("collects, pauses, completes, restarts and remembers the audio setting", as
   await expect(page.locator("#score")).toHaveText("0 / 3");
 });
 
-test("fits a narrow viewport and offers touch directions", async ({ page, hasTouch }) => {
+test("keeps the board and touch controls clear through rotation, completion and restart", async ({ page, hasTouch }) => {
   await page.setViewportSize({ width: 390, height: 740 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("./?renderer=canvas");
-  const start = page.getByRole("button", { name: "시작", exact: true });
-  if (hasTouch) await start.tap();
-  else await start.click();
-  const right = page.getByRole("button", { name: "오른쪽으로 이동" });
-  for (let step = 0; step < 2; step++) {
-    if (hasTouch) await right.tap();
-    else await right.click();
-  }
-  await expect(page.locator("#score")).toHaveText("1 / 3");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  const fit = () => expect.poll(async () => page.locator("canvas").evaluate((canvas) => {
-    const stage = document.querySelector(".stage")?.getBoundingClientRect();
+  const activate = async (name: string) => {
+    const target = page.getByRole("button", { name, exact: true });
+    if (hasTouch) await target.tap();
+    else await target.click();
+  };
+  const fit = () => expect.poll(() => page.locator("canvas").evaluate((canvas) => {
     const box = canvas.getBoundingClientRect();
-    return Boolean(stage && box.width > 250 && box.left >= stage.left - 1 && box.right <= stage.right + 1);
+    const stage = document.querySelector(".stage")?.getBoundingClientRect();
+    const header = document.querySelector(".page-header")?.getBoundingClientRect();
+    const layout = document.querySelector(".layout");
+    if (!layout) return false;
+    const padding = getComputedStyle(layout);
+    const safeLeft = Number.parseFloat(padding.paddingLeft);
+    const safeRight = innerWidth - Number.parseFloat(padding.paddingRight);
+    const buttons = [...document.querySelectorAll("[data-direction]")];
+    return Boolean(stage && header && box.width > 250
+      && box.left >= stage.left - 1 && box.right <= stage.right + 1
+      && stage.left >= safeLeft && stage.right <= safeRight
+      && box.top >= header.bottom && box.bottom <= stage.bottom + 1
+      && document.documentElement.scrollWidth === innerWidth
+      && buttons.every((button) => {
+        const control = button.getBoundingClientRect();
+        return control.width >= 44 && control.height >= 44 && control.top >= stage.bottom
+          && control.left >= safeLeft && control.right <= safeRight && control.bottom <= innerHeight - 10;
+      }));
   })).toBe(true);
+
+  const start = page.getByRole("button", { name: "시작", exact: true });
+  await expect(start).toBeVisible();
+  await activate("시작");
+  await activate("오른쪽으로 이동");
+  await activate("오른쪽으로 이동");
+  await expect(page.locator("#score")).toHaveText("1 / 3");
   await fit();
   await page.setViewportSize({ width: 844, height: 390 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(844);
+  await page.locator("html").evaluate((root) => {
+    root.style.setProperty("--safe-left", "44px");
+    root.style.setProperty("--safe-right", "24px");
+  });
+  await fit();
+  await expect(page.locator("#score")).toHaveText("1 / 3");
+  const up = "위로 이동";
+  const right = "오른쪽으로 이동";
+  const down = "아래로 이동";
+  for (const direction of [up, up, right, right, down, right, right, down, down]) await activate(direction);
+  await expect(page.getByRole("status")).toHaveText("유물을 모두 모았습니다.");
+  await activate("다시 시작");
+  await expect(page.locator("#score")).toHaveText("0 / 3");
   await fit();
 });

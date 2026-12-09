@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { chromium } from "@playwright/test";
 import { createServer } from "vite";
 
-const folder = resolve(process.argv[2] ?? "docs/ui-pipeline/evidence");
+const folder = resolve(process.argv[2] ?? "../evidence/generated/phaser-ui");
 const prefix = process.argv[3] ?? "after";
 await mkdir(folder, { recursive: true });
 
@@ -21,26 +21,29 @@ try {
   await server.listen();
   const address = server.httpServer?.address();
   if (!address || typeof address === "string") throw new Error("Missing preview listener");
-  browser = await chromium.launch();
+  browser = await chromium.launch({
+    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
+  });
   for (const [name, viewport] of views) {
+    const mobile = name !== "desktop";
     const page = await browser.newPage({
-      viewport, deviceScaleFactor: 1, hasTouch: name !== "desktop", reducedMotion: "reduce",
+      viewport, deviceScaleFactor: 1, hasTouch: mobile, isMobile: mobile, reducedMotion: "reduce",
     });
     await page.goto(`http://127.0.0.1:${address.port}/?renderer=canvas`);
     const start = page.getByRole("button", { name: "시작", exact: true });
     await start.waitFor();
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: join(folder, `${prefix}-${name}.png`), fullPage: true });
-    await start.click();
+    const activate = (target) => mobile ? target.tap() : target.click();
+    await activate(start);
     const move = page.getByRole("button", { name: "오른쪽으로 이동" });
-    await move.click();
-    await move.click();
-    await page.locator("#pause").click();
+    await activate(move);
+    await activate(move);
+    await page.screenshot({ path: join(folder, `${prefix}-playing-${name}.png`) });
+    await activate(page.locator("#pause"));
     await page.getByRole("button", { name: "계속하기" }).waitFor();
     await page.evaluate(() => document.fonts.ready);
-    if (name !== "landscape") {
-      await page.screenshot({ path: join(folder, `${prefix}-pause-${name}.png`) });
-    }
+    await page.screenshot({ path: join(folder, `${prefix}-pause-${name}.png`) });
     if (name === "desktop") {
       await page.getByRole("button", { name: "계속하기" }).click();
       for (const direction of ["Up", "Up", "Right", "Right", "Down", "Right", "Right", "Down", "Down"]) {
@@ -54,7 +57,7 @@ try {
 } finally {
   await Promise.all([browser?.close(), server.close()]);
 }
-const source = join(folder, `${prefix}-desktop.png`);
+const source = join(folder, `${prefix}-playing-desktop.png`);
 for (const [name, args] of [
   ["grayscale", ["-colorspace", "Gray", "-resize", "45%"]],
   ["blur", ["-blur", "0x12", "-resize", "45%"]],

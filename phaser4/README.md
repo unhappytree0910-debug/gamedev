@@ -44,5 +44,5 @@ npm run setup:cloud -- --editors
 - `src/main.ts`가 Phaser 엔진과 화면을 부팅합니다. `src/MainScene.ts`에서 에셋 로딩과 게임 장면을 확인할 수 있습니다.
 - `assets/library/`에 UI, 던전, 플랫포머, 효과음, 징글, 파티클 샘플 팩이 있습니다. 선택 목록은 `assets/runtime.json`에 있고 런타임 파일은 `public/assets/sandbox/`에 생성됩니다.
 - `.agents/skills/`에는 엔진과 같은 버전의 Phaser 공식 스킬 28개와 에셋·플레이테스트·릴리스 스킬이 있습니다. `game-ui-composition`은 Gamedev 저장소 루트 또는 생성한 게임의 `.agents/skills/`에서 찾습니다.
-- 유물 수집 게임의 UI 개편, Figma 대응, 전후 캡처와 재현 명령을 확인할 수 있습니다. [UI 파이프라인 적용 결과](docs/ui-pipeline/final-report.md)
+- 유물 수집의 현재 보드, 하단 조작과 오버레이 배치를 확인할 수 있습니다. [현재 실행 화면과 캡처](docs/ui-pipeline/relic-hunt.md#현재-플레이-화면) · [이전 Figma·UI 작업 기록](docs/ui-pipeline/final-report.md)
 - [에셋 제작·라이선스](docs/assets.md), [편집 도구·플랫폼](docs/toolchain.md), [QA·배포](docs/quality.md)에서 작업 흐름을 확인할 수 있습니다.

@@ -47,9 +47,18 @@ bash tools/new-game.sh phaser4 relic-hunt --example
 
 [루트의 Afterlight UI 예제](../README.md) · [Phaser 유물 수집](../phaser4/README.md) · [공통 생성 명령](../tools/new-game.sh)
 
-새 게임의 화면 설계는 생성된 프로젝트의 `AGENTS.md`와 [game-ui-composition](../.agents/skills/game-ui-composition/SKILL.md)에서 시작한다. 플레이 중 가장 오래 보는 장면의 구도와 입력에 대한 반응은 공통 스킬에 정의하고, 엔진별 구현 방식은 프로젝트 문서에 기록한다. Afterlight의 탐사 디렉터리는 [임무 선택과 비교](../.agents/skills/game-ui-composition/references/expedition-directory.md), Phaser 유물 수집은 [기존 보드의 조작 HUD와 일시정지](../phaser4/docs/ui-pipeline/relic-hunt.md)에 적합한 사례다.
+새 게임의 화면 설계는 생성된 프로젝트의 `AGENTS.md`와 공통 스킬에서 시작한다. 플레이 중 가장 오래 보는 장면의 구도와 입력에 대한 반응은 공통 스킬에 정의하고, 엔진별 구현 방식은 프로젝트 문서에 기록한다. [game-ui-composition](../.agents/skills/game-ui-composition/SKILL.md)
+
+- Godot Signal Relay는 화면 방향에 맞춰 넓게 배치한 패드, 상단 타이머와 진행도, 보드 위 결과 카드를 보여 준다. [프로젝트 안내](../templates/godot-relay/README.md) · [실행 검수와 기준 캡처](#signal-relay-실행-검수)
+- Phaser 유물 수집은 와이드 보드, 가장자리 HUD, 하단 조작과 일시정지를 보여 준다. [프로젝트 사례와 화면](../phaser4/docs/ui-pipeline/relic-hunt.md#현재-플레이-화면)
+- Afterlight 탐사 디렉터리는 플레이 전 임무 선택과 비교를 보여 준다. [임무 선택과 비교](../.agents/skills/game-ui-composition/references/expedition-directory.md)
 
 Phaser 유물 수집 예제의 원본은 이전 `Phaser 4 개발 구성 점검` 작업의 `0abba47` 커밋이다.
+
+### Signal Relay 실행 검수
+
+- 이전 플레이 캡처의 세 패드와 상단 HUD를 기준으로 삼았다. 플레이 중 타이머와 진행도가 패드를 가리지 않았고, 결과가 뜰 때 마지막 입력의 패드 표시만 사라졌다. 결과 카드의 중앙 배치를 유지하고 입력을 받은 패드의 테두리와 텍스트를 남겨 카드가 열려도 입력 결과를 함께 읽을 수 있게 했다. [이전 플레이](../evidence/runtime/before-motion-review/relay-playing-portrait.webp) · [이전 결과](../evidence/runtime/before-motion-review/relay-complete.webp) · [현재 세로 성공](../evidence/runtime/relay-complete.webp) · [현재 가로 오입력](../evidence/runtime/relay-missed-landscape.webp)
+- Chromium 세로 390×844에서 `2`와 `1`을 연속 입력해 두 모션 설정의 표시를 비교했다. 입력 직후 누른 패드가 `SENT`로, 다음 패드가 `LIT`으로 바뀌는 동일한 전환을 확인했다. 프레임은 패드 라벨 영역을 발췌했으며, 시간은 첫 입력을 기준으로 표시했다. 데스크톱과 모바일 두 방향에서 같은 성공 경로와 오입력·재시작도 검수했다. [연속 프레임](../evidence/runtime/relay-motion-sequence.webp) · [데스크톱](../evidence/runtime/relay-playing-desktop.webp) · [세로](../evidence/runtime/relay-playing-portrait.webp) · [가로](../evidence/runtime/relay-playing-landscape.webp)
 
 ## 공통 스킬 버전
 

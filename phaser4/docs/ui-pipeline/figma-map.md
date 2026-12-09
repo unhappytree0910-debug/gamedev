@@ -1,5 +1,7 @@
 # 유물 수집 Figma·Phaser 4 대응표
 
+이 문서는 상시 패널을 쓰던 시안의 Figma와 구현 대응 기록이다. 현재 실행 화면에는 상단 HUD, 하단 방향 버튼, 보드 위 시작·완료 카드가 적용된다. [현재 구현과 캡처](relic-hunt.md#현재-플레이-화면)
+
 ## 파일과 권한
 
 현재 Figma 연결은 Starter 플랜의 View 좌석이다. 개인 Draft에서는 새 파일과 편집 가능한 프레임·컴포넌트·변수를 직접 생성하고, 다시 읽은 뒤 Figma 렌더러에서 캡처했다. Afterlight의 `Composition` 페이지와 대응표는 읽을 수 있었다. `gamedev`에 연결된 기존 Figma 파일이나 Code Connect 매핑은 발견되지 않아 이 게임용 로컬 컴포넌트와 변수 컬렉션을 만들었다. 기존 Afterlight 파일은 참조에 사용했다. [Gamedev Relic Hunt UI](https://www.figma.com/design/Xj88ncTPnYBPUDxbSPR75q) · [Afterlight Composition](https://www.figma.com/design/yj5yq098rjbwOH1h0WjGzr?node-id=0-1)

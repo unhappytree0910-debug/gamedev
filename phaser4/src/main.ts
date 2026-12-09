@@ -15,6 +15,7 @@ const gameArea = element<HTMLElement>("game");
 const score = element<HTMLElement>("score");
 const status = element<HTMLElement>("status");
 const title = element<HTMLElement>("challenge-title");
+const briefing = element<HTMLElement>("briefing");
 const progress = element<HTMLProgressElement>("loading");
 const meter = element<HTMLElement>("relic-meter");
 const pause = element<HTMLButtonElement>("pause");
@@ -59,6 +60,10 @@ function updateView(next: View) {
   }
   view = next;
   gameArea.setAttribute("aria-busy", String(view === "loading"));
+  gameArea.tabIndex = view === "playing" ? 0 : -1;
+  briefing.classList.toggle("briefing-offscreen", view === "playing" || view === "paused");
+  briefing.classList.toggle("briefing-complete", view === "complete");
+  title.hidden = view === "playing" || view === "paused";
   [title.textContent, status.textContent] = messages[view];
   progress.hidden = view !== "loading";
   start.hidden = view !== "ready" && view !== "complete";
@@ -67,6 +72,7 @@ function updateView(next: View) {
   for (const button of directions) button.disabled = view !== "playing";
 
   if (view === "paused") {
+    dialog.classList.toggle("pause-on-right", scene.playerOnLeft);
     dialog.showModal();
     resume.focus({ preventScroll: true });
     if (!motion.matches) {

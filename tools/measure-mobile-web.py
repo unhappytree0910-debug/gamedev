@@ -23,7 +23,6 @@ RELAY_COMPLETE = (137, 229, 138)
 RELAY_FAILED = (255, 141, 120)
 RELAY_START = (84, 202, 231)
 RELAY_SIGNAL = (255, 216, 115)
-RELAY_COLUMNS = (86, 195, 304)
 
 
 def color_center(image, color):
@@ -37,23 +36,17 @@ def color_center(image, color):
     return None
 
 
-def wait_for_color(page, color, point=None):
+def wait_for_color(page, color, point=None, *, different_from=None):
     expires = perf_counter() + 5
     while perf_counter() < expires:
-        image = Image.open(BytesIO(page.screenshot(timeout=5000))).convert("RGB")
+        image = Image.open(BytesIO(page.screenshot(timeout=5000, scale="css"))).convert("RGB")
         if point is None:
             center = color_center(image, color)
-            if center is not None:
+            if center is not None and center != different_from:
                 return center
         elif max(abs(a - b) for a, b in zip(image.getpixel(point), color)) <= 2:
             return point
     raise AssertionError(f"Signal Relay never drew {color} at {point}")
-
-
-def tap_relay_pad(page, column, y):
-    x = RELAY_COLUMNS[column]
-    wait_for_color(page, RELAY_SIGNAL, (x - 14, y - 20))
-    page.touchscreen.tap(x, y)
 
 
 def start_frame_sample(page, seconds):
@@ -104,20 +97,21 @@ def verify_relay(page, url, seconds):
     metrics = first_action_metrics(page, started, before_input)
 
     start_frame_sample(page, seconds)
-    _, pad_y = wait_for_color(page, RELAY_SIGNAL)
-    tap_relay_pad(page, 1, pad_y)
-    tap_relay_pad(page, 0, pad_y)
+    center_pad = wait_for_color(page, RELAY_SIGNAL)
+    page.touchscreen.tap(*center_pad)
+    first_pad = wait_for_color(page, RELAY_SIGNAL, different_from=center_pad)
+    page.touchscreen.tap(*first_pad)
     frames = page.evaluate("() => window.gamedevFrameSample")
 
+    previous_pad = first_pad
     for number in (3, 2, 3):
-        x = RELAY_COLUMNS[number - 1]
-        wait_for_color(page, RELAY_SIGNAL, (x - 14, pad_y - 20))
+        previous_pad = wait_for_color(page, RELAY_SIGNAL, different_from=previous_pad)
         page.keyboard.press(str(number))
     wait_for_color(page, RELAY_COMPLETE, indicator)
 
-    page.touchscreen.tap(*start_position)
+    page.touchscreen.tap(*wait_for_color(page, RELAY_START))
     wait_for_color(page, RELAY_ACTIVE, indicator)
-    page.touchscreen.tap(RELAY_COLUMNS[0], pad_y)
+    page.touchscreen.tap(*first_pad)
     wait_for_color(page, RELAY_FAILED, indicator)
     page.keyboard.press("Enter")
     wait_for_color(page, RELAY_ACTIVE, indicator)

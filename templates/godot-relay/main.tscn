@@ -9,6 +9,30 @@ corner_radius_top_right = 10
 corner_radius_bottom_left = 10
 corner_radius_bottom_right = 10
 
+[sub_resource type="StyleBoxFlat" id="Sent"]
+bg_color = Color(0.1, 0.25, 0.26, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.46, 0.85, 0.76, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxFlat" id="Missed"]
+bg_color = Color(0.33, 0.15, 0.17, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.55, 0.47, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
 [sub_resource type="StyleBoxFlat" id="Panel"]
 bg_color = Color(0.071, 0.114, 0.169, 1)
 border_width_left = 1
@@ -22,7 +46,12 @@ corner_radius_bottom_left = 18
 corner_radius_bottom_right = 18
 
 [sub_resource type="StyleBoxFlat" id="Rest"]
-bg_color = Color(0.16, 0.24, 0.33, 1)
+bg_color = Color(0.12, 0.20, 0.28, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.26, 0.4, 0.51, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_left = 10
@@ -61,6 +90,13 @@ corner_radius_top_right = 10
 corner_radius_bottom_left = 10
 corner_radius_bottom_right = 10
 
+[sub_resource type="StyleBoxFlat" id="TimeFill"]
+bg_color = Color(0.25, 0.5, 0.64, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
 [sub_resource type="Theme" id="RelayTheme"]
 default_font_size = 16
 Button/colors/font_color = Color(0.9, 0.95, 0.99, 1)
@@ -79,7 +115,7 @@ Primary/styles/normal = SubResource("Primary")
 Primary/styles/hover = SubResource("PrimaryHover")
 Primary/styles/pressed = SubResource("PrimaryHover")
 ProgressBar/styles/background = SubResource("Rest")
-ProgressBar/styles/fill = SubResource("Primary")
+ProgressBar/styles/fill = SubResource("TimeFill")
 
 [node name="SignalRelay" type="Control"]
 layout_mode = 3
@@ -91,8 +127,113 @@ grow_vertical = 2
 theme = SubResource("RelayTheme")
 script = ExtResource("1")
 signal_style = SubResource("Signal")
+sent_style = SubResource("Sent")
+missed_style = SubResource("Missed")
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="SafeMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="Layout" type="VBoxContainer" parent="SafeMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HUD" type="HBoxContainer" parent="SafeMargin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Indicator" type="ColorRect" parent="SafeMargin/Layout/HUD"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(8, 8)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.364706, 0.686275, 0.898039, 1)
+
+[node name="Title" type="Label" parent="SafeMargin/Layout/HUD"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 23
+text = "Signal Relay"
+
+[node name="Progress" type="Label" parent="SafeMargin/Layout/HUD"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+
+[node name="Time" type="Label" parent="SafeMargin/Layout/HUD"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 2
+
+[node name="TimeBar" type="ProgressBar" parent="SafeMargin/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+show_percentage = false
+mouse_filter = 2
+
+[node name="Board" type="Panel" parent="SafeMargin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("Panel")
+
+[node name="PadMargin" type="MarginContainer" parent="SafeMargin/Layout/Board"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="Pads" type="BoxContainer" parent="SafeMargin/Layout/Board/PadMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PadLeft" type="Button" parent="SafeMargin/Layout/Board/PadMargin/Pads"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 24
+text = "1"
+
+[node name="PadCenter" type="Button" parent="SafeMargin/Layout/Board/PadMargin/Pads"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 24
+text = "2"
+
+[node name="PadRight" type="Button" parent="SafeMargin/Layout/Board/PadMargin/Pads"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 24
+text = "3"
+
+[node name="Overlay" type="Control" parent="SafeMargin/Layout/Board"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -100,94 +241,82 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(328, 0)
+[node name="Scrim" type="ColorRect" parent="SafeMargin/Layout/Board/Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.04, 0.06, 0.09, 0.33)
+
+[node name="Center" type="CenterContainer" parent="SafeMargin/Layout/Board/Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="SafeMargin/Layout/Board/Overlay/Center"]
+custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("Panel")
 
-[node name="Padding" type="MarginContainer" parent="Center/Panel"]
+[node name="Padding" type="MarginContainer" parent="SafeMargin/Layout/Board/Overlay/Center/Card"]
 layout_mode = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 20
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
 
-[node name="Content" type="VBoxContainer" parent="Center/Panel/Padding"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="Title" type="Label" parent="Center/Panel/Padding/Content"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "Signal Relay"
-
-[node name="Instructions" type="Label" parent="Center/Panel/Padding/Content"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.72, 0.81, 0.89, 1)
-text = "Tap the lit pad or press its number.\nRelay five signals before time runs out."
-autowrap_mode = 3
-
-[node name="Progress" type="Label" parent="Center/Panel/Padding/Content"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="TimeBar" type="ProgressBar" parent="Center/Panel/Padding/Content"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 8)
-layout_mode = 2
-show_percentage = false
-
-[node name="Pads" type="HBoxContainer" parent="Center/Panel/Padding/Content"]
+[node name="Content" type="VBoxContainer" parent="SafeMargin/Layout/Board/Overlay/Center/Card/Padding"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="PadLeft" type="Button" parent="Center/Panel/Padding/Content/Pads"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 76)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 21
-text = "1"
-
-[node name="PadCenter" type="Button" parent="Center/Panel/Padding/Content/Pads"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 76)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 21
-text = "2"
-
-[node name="PadRight" type="Button" parent="Center/Panel/Padding/Content/Pads"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 76)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 21
-text = "3"
-
-[node name="Result" type="HBoxContainer" parent="Center/Panel/Padding/Content"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Indicator" type="ColorRect" parent="Center/Panel/Padding/Content/Result"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(12, 12)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-color = Color(0.364706, 0.686275, 0.898039, 1)
-
-[node name="Feedback" type="Label" parent="Center/Panel/Padding/Content/Result"]
+[node name="OverlayTitle" type="Label" parent="SafeMargin/Layout/Board/Overlay/Center/Card/Padding/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Ready to relay."
+theme_override_font_sizes/font_size = 24
+text = "Ready to relay?"
+horizontal_alignment = 1
 
-[node name="Primary" type="Button" parent="Center/Panel/Padding/Content"]
+[node name="OverlayMessage" type="Label" parent="SafeMargin/Layout/Board/Overlay/Center/Card/Padding/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.81, 0.89, 1)
+theme_override_font_sizes/font_size = 14
+text = "Match five lit pads in 15 seconds.\nTap a pad or press 1, 2 or 3."
+horizontal_alignment = 1
+
+[node name="Primary" type="Button" parent="SafeMargin/Layout/Board/Overlay/Center/Card/Padding/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 theme_type_variation = &"Primary"
 text = "Start relay"
+
+[node name="Footer" type="HBoxContainer" parent="SafeMargin/Layout"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Feedback" type="Label" parent="SafeMargin/Layout/Footer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.72, 0.81, 0.89, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="Restart" type="Button" parent="SafeMargin/Layout/Footer"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(108, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Restart relay"
 
 [node name="Deadline" type="Timer" parent="."]
 unique_name_in_owner = true

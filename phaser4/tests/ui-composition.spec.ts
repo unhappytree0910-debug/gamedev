@@ -65,6 +65,28 @@ test("the pause entrance has a 180 ms preset and reduced motion opens without an
   await expect(dialog.getByRole("button", { name: "계속하기" })).toBeFocused();
 });
 
+test("a short landscape pause leaves the player's side of the board visible", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./?renderer=canvas");
+  await page.getByRole("button", { name: "시작", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "일시정지" });
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeVisible();
+  const right = await dialog.boundingBox();
+  const board = await page.locator("#game canvas").boundingBox();
+  if (!board) throw new Error("Missing the fitted board");
+  expect(right?.x).toBeGreaterThanOrEqual(board.x + board.width);
+
+  await page.keyboard.press("Escape");
+  for (let step = 0; step < 4; step++) await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeVisible();
+  const left = await dialog.boundingBox();
+  expect(left && left.x + left.width).toBeLessThanOrEqual(board.x);
+});
+
 test("controls fit 320 px and long Korean and English copy can wrap", async ({ page, hasTouch }) => {
   await page.setViewportSize({ width: 320, height: 667 });
   await page.goto("./?renderer=canvas");

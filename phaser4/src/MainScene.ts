@@ -1,8 +1,8 @@
 import Phaser from "phaser";
 import { duration } from "./ui/motion";
 
-export const board = { columns: 11, rows: 7, tile: 32, x: 80, y: 48 };
-export const field = { width: 512, height: 320 };
+const board = { columns: 11, rows: 7, tile: 32, x: 16, y: 12 };
+export const field = { width: 384, height: 248 };
 
 export type Direction = "up" | "down" | "left" | "right";
 export type View = "loading" | "ready" | "playing" | "paused" | "complete" | "error";
@@ -30,6 +30,9 @@ export class MainScene extends Phaser.Scene {
   private cell = { ...origin };
   private relics = new Map<string, Phaser.GameObjects.Image>();
   private hero!: Phaser.GameObjects.Image;
+  private collectedTiles!: Phaser.GameObjects.Graphics;
+  private pickupMarks!: Phaser.GameObjects.Graphics;
+  private blockedMove!: Phaser.GameObjects.Graphics;
   private sparks = new Set<Phaser.GameObjects.Image>();
   private motion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -57,6 +60,9 @@ export class MainScene extends Phaser.Scene {
       return;
     }
     this.drawBoard();
+    this.collectedTiles = this.add.graphics().setDepth(1);
+    this.pickupMarks = this.add.graphics().setDepth(3);
+    this.blockedMove = this.add.graphics().setDepth(3);
     this.hero = this.add.image(...point(origin.x, origin.y), "sandbox", "hero").setScale(1.9).setDepth(2);
     this.resetBoard();
     this.setView("ready");
@@ -64,8 +70,8 @@ export class MainScene extends Phaser.Scene {
 
   private drawBoard() {
     const surface = this.add.graphics();
-    surface.fillStyle(0x0a1117, 1).fillRoundedRect(62, 30, 388, 260, 14);
-    surface.lineStyle(1, 0x40515a, 1).strokeRoundedRect(62, 30, 388, 260, 14);
+    surface.fillStyle(0x0a1117, 1).fillRoundedRect(8, 4, 368, 240, 9);
+    surface.lineStyle(1, 0x40515a, 1).strokeRoundedRect(8, 4, 368, 240, 9);
     for (let y = 0; y < board.rows; y++) {
       for (let x = 0; x < board.columns; x++) {
         const [px, py] = point(x, y);
@@ -90,6 +96,9 @@ export class MainScene extends Phaser.Scene {
 
   private resetBoard() {
     this.clearEffects();
+    this.blockedMove.clear();
+    this.collectedTiles.clear();
+    this.pickupMarks.clear();
     for (const relic of this.relics.values()) relic.destroy();
     this.relics.clear();
     this.cell = { ...origin };
@@ -113,8 +122,15 @@ export class MainScene extends Phaser.Scene {
     if (this.view === "paused") this.setView("playing");
   }
 
+  get playerOnLeft() {
+    return this.cell.x <= (board.columns - 1) / 2;
+  }
+
   pause() {
-    if (this.view === "playing") this.setView("paused");
+    if (this.view !== "playing") return;
+    this.clearEffects();
+    this.blockedMove.clear();
+    this.setView("paused");
   }
 
   move(direction: Direction) {
@@ -123,7 +139,15 @@ export class MainScene extends Phaser.Scene {
     const x = this.cell.x + dx;
     const y = this.cell.y + dy;
     const key = `${x},${y}`;
-    if (x <= 0 || y <= 0 || x >= board.columns - 1 || y >= board.rows - 1 || blocked.has(key)) return;
+    this.blockedMove.clear();
+    if (x <= 0 || y <= 0 || x >= board.columns - 1 || y >= board.rows - 1 || blocked.has(key)) {
+      const [px, py] = point(this.cell.x, this.cell.y);
+      const edgeX = px + dx * 14;
+      const edgeY = py + dy * 14;
+      this.blockedMove.lineStyle(2, 0xedb664, 1)
+        .lineBetween(edgeX - dy * 8, edgeY - dx * 8, edgeX + dy * 8, edgeY + dx * 8);
+      return;
+    }
     this.cell = { x, y };
     this.hero.setPosition(...point(x, y));
     if (dx) this.hero.setFlipX(dx < 0);
@@ -131,6 +155,13 @@ export class MainScene extends Phaser.Scene {
     if (!relic) return;
     relic.destroy();
     this.relics.delete(key);
+    const [px, py] = point(x, y);
+    this.collectedTiles.lineStyle(1, 0x78cfc5, 0.85)
+      .strokeRoundedRect(px - 14, py - 14, 28, 28, 4);
+    // Keep the receipt legible at the tile corner, even while the hero occupies the tile.
+    this.pickupMarks.fillStyle(0x12272b, 1).fillRoundedRect(px + 2, py - 15, 13, 12, 3);
+    this.pickupMarks.lineStyle(2, 0xa5ffdf, 1)
+      .beginPath().moveTo(px + 5, py - 9).lineTo(px + 8, py - 6).lineTo(px + 12, py - 12).strokePath();
     if (!this.motion.matches) this.showSpark(x, y);
     this.callbacks.onScore(relicCells.length - this.relics.size, relicCells.length);
     const sound = this.relics.size ? "pickup" : "complete";
@@ -147,7 +178,7 @@ export class MainScene extends Phaser.Scene {
   }
 
   private showSpark(x: number, y: number) {
-    const spark = this.add.image(...point(x, y), "spark").setScale(0.5).setDepth(3);
+    const spark = this.add.image(...point(x, y), "spark").setScale(0.5).setDepth(1);
     this.sparks.add(spark);
     this.tweens.add({
       targets: spark, alpha: 0, scale: 1.25, duration: duration("spark"), onComplete: () => {
