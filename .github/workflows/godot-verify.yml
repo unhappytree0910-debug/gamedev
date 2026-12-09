@@ -1,31 +1,87 @@
-name: Godot Web verification
+name: Godot verification
 
 on:
   push:
     branches: [main]
-    paths-ignore: ['phaser4/**', 'templates/phaser4/**', '.github/workflows/phaser-verify.yml']
+    paths-ignore: ['templates/phaser4-2d/**', 'core/starters/phaser4/**', 'core/skills/phaser4/**', '.github/workflows/phaser-verify.yml']
   pull_request:
-    paths-ignore: ['phaser4/**', 'templates/phaser4/**', '.github/workflows/phaser-verify.yml']
+    paths-ignore: ['templates/phaser4-2d/**', 'core/starters/phaser4/**', 'core/skills/phaser4/**', '.github/workflows/phaser-verify.yml']
   workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  GATE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD' }}
+  GODOT_PROJECT: templates/godot4-2d
+
 jobs:
-  verify:
+  tier1-fast-gate:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - run: bash tools/setup-web-tests.sh --with-deps
-      - run: bash tools/verify-workspace.sh godot
-      - run: bash tools/verify-starters.sh godot
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - run: python3 scripts/sync_harness.py --engine godot4 --target "$GODOT_PROJECT" --check
+      - run: python3 -m pip install Pillow numpy soundfile pytest PyYAML
+      - name: Validate changed assets
+        run: |
+          python3 core/validators/hard_gate.py --assets-only --base "$GATE_BASE" \
+            --project "$GODOT_PROJECT" --output-dir "$RUNNER_TEMP/fast-gate"
+      - run: python3 -m pytest -q
+      - name: Build Web export and check UI scene
+        run: |
+          engine=$(python3 "$GODOT_PROJECT/tools/install-godot.py")
+          AFTERLIGHT_GODOT="$engine" bash "$GODOT_PROJECT/tools/build-web.sh"
+          "$engine" --headless --path "$GODOT_PROJECT" res://tests/ui_showcase.tscn -- --verify-ui
+
+  tier2-sensory-gate:
+    needs: tier1-fast-gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SENSORY_OUT: templates/godot4-2d/build/sensory-ci
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install Pillow numpy soundfile
+      - run: sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+      - name: Run sensory playtest
+        id: sensory
+        run: |
+          engine=$(python3 "$GODOT_PROJECT/tools/install-godot.py")
+          "$engine" --headless --editor --import --path "$GODOT_PROJECT"
+          GODOT_BIN="$engine" bash "$GODOT_PROJECT/scripts/run_sensory_playtest.sh" \
+            "$GODOT_PROJECT/tests/scenarios/smoke_sensory.json" "$SENSORY_OUT" \
+            res://tests/scenarios/sensory_smoke.tscn
+      - name: Evaluate hard gate
+        if: ${{ !cancelled() && steps.sensory.outcome != 'skipped' }}
+        run: |
+          python3 core/validators/hard_gate.py --base "$GATE_BASE" \
+            --project "$GODOT_PROJECT" --output-dir "$SENSORY_OUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: godot-sensory
+          path: |
+            ${{ env.SENSORY_OUT }}/contact_sheet.png
+            ${{ env.SENSORY_OUT }}/telemetry.json
+            ${{ env.SENSORY_OUT }}/hard_gate_report.json
+            templates/godot4-2d/design/art.contract.json
+      - run: bash scripts/setup-web-tests.sh --with-deps
+      - run: bash scripts/verify-workspace.sh godot
+      - run: bash scripts/verify-starters.sh godot
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: godot-browser-evidence
-          path: evidence/generated/
+          path: templates/godot4-2d/evidence/generated/
           if-no-files-found: ignore

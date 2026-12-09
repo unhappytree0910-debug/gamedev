@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sensory review verdict",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["retry", "verdict", "hard_gate_passed", "summary"],
+  "properties": {
+    "retry": {"type": "integer", "minimum": 0, "maximum": 2},
+    "verdict": {"enum": ["pass", "revise", "blocked"]},
+    "hard_gate_passed": {"type": ["boolean", "null"]},
+    "summary": {"type": "string", "minLength": 1},
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ui_clipping", "sprite_visibility", "collision_silhouette", "hit_feedback"],
+      "properties": {
+        "ui_clipping": {"$ref": "#/$defs/score"},
+        "sprite_visibility": {"$ref": "#/$defs/score"},
+        "collision_silhouette": {"$ref": "#/$defs/score"},
+        "hit_feedback": {"$ref": "#/$defs/score"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"verdict": {"const": "pass"}}},
+      "then": {
+        "required": ["scores"],
+        "properties": {
+          "hard_gate_passed": {"const": true},
+          "scores": {"additionalProperties": {"properties": {"score": {"minimum": 4}}}}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"verdict": {"const": "revise"}}},
+      "then": {
+        "required": ["scores"],
+        "properties": {"retry": {"maximum": 1}, "hard_gate_passed": {"type": "boolean"}}
+      }
+    }
+  ],
+  "$defs": {
+    "score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "observation", "cells"],
+      "properties": {
+        "score": {"type": "integer", "minimum": 1, "maximum": 5},
+        "observation": {"type": "string", "minLength": 1},
+        "cells": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 9,
+          "items": {"enum": ["#0", "#1", "#2", "#3", "#4", "#5", "#6", "#7", "#8"]}
+        }
+      },
+      "if": {"properties": {"score": {"maximum": 3}}},
+      "then": {"properties": {"cells": {"minItems": 1}}}
+    }
+  }
+}

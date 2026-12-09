@@ -15,14 +15,14 @@
 
 ```sh
 cd /workspace/gamedev
-web_python=$(bash tools/setup-web-tests.sh)
-relay=$(bash tools/new-game.sh godot signal-relay-measure --example)
+web_python=$(bash scripts/setup-web-tests.sh)
+relay=$(bash scripts/new-game.sh godot signal-relay-measure --example)
 (cd "$relay" && bash tools/build-web.sh)
-bash tools/setup-workspace.sh phaser4
-node_bin=$(bash tools/install-phaser-node.sh)
-(cd phaser4 && PATH="$node_bin:$PATH" npm run build)
-"$web_python" tools/measure-mobile-web.py godot --web-dir "$relay/build/web" --output build/mobile-godot.json
-"$web_python" tools/measure-mobile-web.py phaser4 --web-dir phaser4/dist --output build/mobile-phaser4.json
+bash scripts/setup-workspace.sh phaser4
+node_bin=$(bash scripts/install-phaser-node.sh)
+(cd templates/phaser4-2d && PATH="$node_bin:$PATH" npm run build)
+"$web_python" scripts/measure-mobile-web.py godot --web-dir "$relay/build/web" --output scripts/.cache/mobile-godot.json
+"$web_python" scripts/measure-mobile-web.py phaser4 --web-dir templates/phaser4-2d/dist --output scripts/.cache/mobile-phaser4.json
 ```
 
 `new-game.sh`에는 실행마다 사용 가능한 프로젝트 이름을 지정한다.

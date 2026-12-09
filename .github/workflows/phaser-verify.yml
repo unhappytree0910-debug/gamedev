@@ -4,49 +4,114 @@ on:
   push:
     branches: [main]
     paths:
-      - 'phaser4/**'
-      - 'templates/phaser4/**'
-      - '.agents/skills/game-ui-composition/**'
+      - 'templates/phaser4-2d/**'
+      - 'core/**'
+      - 'tests/**'
+      - 'scripts/**'
       - '.github/workflows/phaser-verify.yml'
-      - 'tools/**'
   pull_request:
     paths:
-      - 'phaser4/**'
-      - 'templates/phaser4/**'
-      - '.agents/skills/game-ui-composition/**'
+      - 'templates/phaser4-2d/**'
+      - 'core/**'
+      - 'tests/**'
+      - 'scripts/**'
       - '.github/workflows/phaser-verify.yml'
-      - 'tools/**'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  GATE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD' }}
+  PHASER_PROJECT: templates/phaser4-2d
+
 jobs:
-  verify:
+  tier1-fast-gate:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: phaser4
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/sync_harness.py --engine phaser4 --target "$PHASER_PROJECT" --check
+      - run: python3 -m pip install Pillow numpy soundfile pytest PyYAML
+      - name: Validate changed assets
+        run: |
+          python3 core/validators/hard_gate.py --assets-only --base "$GATE_BASE" \
+            --project "$PHASER_PROJECT" --output-dir "$RUNNER_TEMP/fast-gate"
+      - run: python3 -m pytest -q
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version-file: phaser4/.nvmrc
+          node-version-file: templates/phaser4-2d/.nvmrc
           cache: npm
-          cache-dependency-path: phaser4/package-lock.json
-      - run: npm ci --no-audit --no-fund
-      - run: npx --no-install playwright install --with-deps chromium firefox webkit
-      - run: npm run verify
-      - run: bash tools/verify-starters.sh phaser4
-        working-directory: .
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+          cache-dependency-path: templates/phaser4-2d/package-lock.json
+      - name: Lint and build
+        working-directory: templates/phaser4-2d
+        run: |
+          npm ci --no-audit --no-fund
+          npm run lint
+          npm run build
+          npm run check:budget
+
+  tier2-sensory-gate:
+    needs: tier1-fast-gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SENSORY_OUT: templates/phaser4-2d/artifacts/sensory
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install Pillow numpy soundfile
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: templates/phaser4-2d/.nvmrc
+          cache: npm
+          cache-dependency-path: templates/phaser4-2d/package-lock.json
+      - name: Install browser and game dependencies
+        working-directory: templates/phaser4-2d
+        run: |
+          npm ci --no-audit --no-fund
+          npx --no-install playwright install --with-deps chromium firefox webkit
+      - name: Run sensory playtest
+        id: sensory
+        working-directory: templates/phaser4-2d
+        run: npm run test:sensory -- tests/scenarios/smoke_sensory.json "$GITHUB_WORKSPACE/$SENSORY_OUT"
+      - name: Evaluate hard gate
+        if: ${{ !cancelled() && steps.sensory.outcome != 'skipped' }}
+        run: |
+          python3 core/validators/hard_gate.py --base "$GATE_BASE" \
+            --project "$PHASER_PROJECT" --output-dir "$SENSORY_OUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phaser-sensory
+          path: |
+            ${{ env.SENSORY_OUT }}/contact_sheet.png
+            ${{ env.SENSORY_OUT }}/telemetry.json
+            ${{ env.SENSORY_OUT }}/hard_gate_report.json
+            templates/phaser4-2d/design/art.contract.json
+      - name: Run browser and extension tests
+        working-directory: templates/phaser4-2d
+        run: |
+          npm run build
+          npm run test:e2e
+          npm run test:extensions
+      - run: bash scripts/verify-starters.sh phaser4
+      - uses: actions/upload-artifact@v4
         with:
           name: gamedev-web
-          path: phaser4/dist/
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+          path: templates/phaser4-2d/dist/
+      - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-diagnostics
-          path: phaser4/test-results/
+          path: templates/phaser4-2d/test-results/
           if-no-files-found: ignore

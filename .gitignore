@@ -1,6 +1,7 @@
 .godot/
 .DS_Store
 __pycache__/
-/build/
-/evidence/generated/
-/phaser4/node_modules/
+.pytest_cache/
+/scripts/.cache/
+/templates/godot4-2d/build/
+/templates/godot4-2d/evidence/generated/
