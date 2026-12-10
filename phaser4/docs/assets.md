@@ -24,6 +24,12 @@ Kenney 원본과 Ariel Pinana의 Basic Platformer 팩은 CC0-1.0입니다. 각 �
 
 배포용 표기는 `public/credits/`에서 갱신합니다. 폰트 라이선스와 런타임 에셋의 출처는 빌드에 포함됩니다.
 
+## ImageGen으로 새 에셋 제작
+
+1. 용도, 픽셀 크기와 비율, 투명 배경 여부와 기존 아트 규격을 정한 뒤 ImageGen으로 생성합니다. 채택한 원본과 편집본은 `assets/ui/`와 같은 제작용 위치에 보관하고 생성 도구, 원본·파생본 경로와 변환을 기록합니다. [프로젝트 작업 지침](../AGENTS.md)
+2. 아틀라스나 샘플 런타임 팩에 넣을 에셋은 위 `assets/runtime.json` 경로에서 빌드하고 `npm run assets:check`로 확인합니다. DOM UI가 사용하는 배경 등의 파생본은 `src/ui/`에서 가져오고 `npm run build`로 배포 출력을 확인합니다.
+3. 해당 에셋을 쓰는 상태와 화면 크기에서 로딩, 잘림과 가독성을 확인합니다. 아래 유물 수집 배경과 같은 용도라면 기존 원본·파생본 구조를 재사용합니다. [Phaser 검수 절차](quality.md)
+
 ## 유물 수집 UI 배경
 
 이 작업에서 OpenAI ImageGen으로 만든 사원 환경 아트의 [편집 원본](../assets/ui/relic-hunt-ruins.png)을 1400px [WebP](../src/ui/ruins.webp)로 변환했다. Vite가 게임 배경 외곽용 WebP를 CSS 에셋으로 내보낸다. Figma에서는 원본 색을 따라 그린 벡터를 사용했다. 판과 캐릭터는 기존 Kenney Tiny Dungeon 아틀라스를 그린다. 상용 사례와 첨부 Afterlight의 이미지는 레퍼런스 분석에 사용했다.

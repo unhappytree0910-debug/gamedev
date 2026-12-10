@@ -10,4 +10,10 @@
 
 폰트 원본은 Google Fonts 저장소의 `3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a` 리비전에서 가져왔다. 런타임이 쓰는 폰트와 아트는 모두 프로젝트에서 로드한다. [폰트 원본](https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl)
 
-풍경 생성 원본은 이 Cloud 세션의 `/workspace/generated_images`에 보존되어 있다. 프로젝트 안의 WebP 파일만으로 Godot에서 같은 장면을 재현할 수 있다.
+기존 풍경의 생성 원본은 제작 당시 Cloud 세션의 `/workspace/generated_images`에 보관했다. 프로젝트 안의 WebP 파일만으로 Godot에서 같은 장면을 재현할 수 있다.
+
+## ImageGen으로 새 에셋 제작
+
+1. 장면에서의 용도, 표시 크기, 잘리는 영역과 투명 배경 필요 여부를 정한 뒤 ImageGen으로 원본을 생성한다. [공통 에셋 제작 절차](../.agents/skills/game-ui-composition/SKILL.md#imagegen-에셋-제작)
+2. 채택 원본과 편집본은 가져오기와 Web 내보내기에서 제외된 `design/`에 보관한다. 장면에서 쓰는 이미지로 크기와 포맷을 변환해 `assets/`에 반영하고, 위 매니페스트에 생성 도구, 원본·파생본 경로와 처리 내용을 기록한다.
+3. Godot에서 다시 가져온 다음 영향을 받는 장면과 화면 크기에서 에셋 로딩, 잘림과 글자 대비를 확인한다. Web 배포용이면 내보낸 빌드에서도 파생본이 로드되는지 확인한다. [Godot 검증과 웹 빌드](../README.md#검증과-웹-빌드)
