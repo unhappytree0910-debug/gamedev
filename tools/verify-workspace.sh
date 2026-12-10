@@ -17,7 +17,6 @@ if [[ "$target" != phaser4 ]]; then
 fi
 
 if [[ "$target" != godot ]]; then
-    bash tools/setup-workspace.sh phaser4
     node_bin=$(bash tools/install-phaser-node.sh)
-    (cd phaser4 && PATH="$node_bin:$PATH" npm run verify)
+    (cd phaser4 && PATH="$node_bin:$PATH" bash scripts/setup-cloud.sh --verify)
 fi

@@ -14,19 +14,22 @@ Cloud 환경에서 **gamedev**를 선택하고 작업 폴더를 **`/workspace/ga
 
 > `gamedev` Cloud에서 `/workspace/gamedev`를 시작 폴더로 사용해. 기존 Phaser 예제를 작업할 때는 `/workspace/gamedev/phaser4`, 새 게임은 생성된 그 프로젝트 폴더에서 진행해.
 
-Figma는 연결된 계정의 파일 권한을 사용한다. 첫 실행에 도구가 필요하면 아래 설치를 실행한다.
+대상 폴더의 `AGENTS.md`, 변경할 코드와 테스트, 관련 스킬 항목부터 확인한다. Figma 원본을 대조해야 할 때는 연결된 계정의 파일 권한을 사용한다.
 
 ## 설치와 검증
 
-```sh
-cd /workspace/gamedev
-bash tools/setup-workspace.sh all
-bash tools/verify-workspace.sh all
-```
+개발 중에는 변경에 맞는 검사부터 실행한다. Minor UI는 영향받는 상태와 화면 크기를 실행 화면에서 확인한다.
 
-- Godot은 고정된 4.7.2 안정 빌드와 단일 스레드 Web 템플릿을 사용한다. 설치 프로그램은 필요한 파일만 받아 체크섬을 확인한다. `verify-workspace.sh godot`은 Afterlight Web 빌드, 네이티브 검사와 Chromium의 네 가지 화면 크기 검사를 실행한다. 검증에 쓰는 Python 라이브러리와 Chromium은 `tools/setup-web-tests.sh`에서 준비한다. [Godot 버전과 체크섬](../tools/godot-release.json) · [Godot CI](../.github/workflows/godot-verify.yml)
-- Phaser는 `.nvmrc`와 `package-lock.json`을 사용한다. `verify-workspace.sh phaser4`는 Cloud 검증과 CI 공통으로 쓰는 `npm run verify`를 실행한다. `bash tools/setup-workspace.sh phaser4 --editors`는 선택형 편집기와 공식 Phaser 예제도 복구한다. [Phaser 제작 도구](../phaser4/docs/toolchain.md) · [Phaser CI](../.github/workflows/phaser-verify.yml)
-- `bash tools/verify-starters.sh godot` 또는 `bash tools/verify-starters.sh phaser4`로 새로 생성된 프로젝트를 확인한다. 엔진별 CI에서도 이 명령을 실행한다. 웹 출시 기준과 기록 방식은 [모바일 출시 검증](mobile-release.md)에 있다.
+| 엔진 | 개발 중 | Cloud 전체 검증 |
+| --- | --- | --- |
+| Godot · 저장소 루트 | `godot --headless --path . res://tests/ui_showcase.tscn -- --verify-ui` | `bash tools/verify-workspace.sh godot` |
+| Phaser · `phaser4/` | `npm run lint`, `npm run assets:check`, `npm test` 중 변경에 해당하는 검사 | 저장소 루트에서 `bash tools/verify-workspace.sh phaser4` |
+
+릴리스와 브라우저·렌더러·모바일 입력 변경에는 해당 엔진의 전체 검증을 실행한다. Godot은 Web 빌드, 네이티브 검사와 Chromium의 네 가지 화면 크기를 검증한다. Phaser의 `npm run verify`는 린트, 빌드, 용량, 브라우저 매트릭스와 확장을 검증한다. 두 엔진을 함께 검사할 때는 저장소 루트에서 `bash tools/verify-workspace.sh all`을 실행한다. [Godot 검증](../README.md#검증과-웹-빌드) · [Phaser 검증](../phaser4/docs/quality.md) · [모바일 출시 검증](mobile-release.md)
+
+도구를 먼저 준비해야 할 때는 저장소 루트에서 `bash tools/setup-workspace.sh godot` 또는 `bash tools/setup-workspace.sh phaser4`를 실행한다. Godot은 고정된 4.7.2 안정 빌드와 단일 스레드 Web 템플릿을 사용하며 필요한 다운로드의 체크섬을 확인한다. Phaser는 `.nvmrc`와 `package-lock.json`을 사용한다. 첫 설치나 잠금 파일·Node 버전 변경 시 npm 의존성을 설치하고, 현재 Playwright 버전에 필요한 브라우저 바이너리가 없을 때 설치한다. `bash tools/setup-workspace.sh phaser4 --editors`는 선택형 편집기와 공식 Phaser 예제도 복구한다. [Godot 버전과 체크섬](../tools/godot-release.json) · [Phaser 제작 도구](../phaser4/docs/toolchain.md)
+
+새로 생성된 프로젝트는 `bash tools/verify-starters.sh godot` 또는 `bash tools/verify-starters.sh phaser4`로 확인한다. [Godot CI](../.github/workflows/godot-verify.yml) · [Phaser CI](../.github/workflows/phaser-verify.yml)
 
 ## 새 게임과 예제
 

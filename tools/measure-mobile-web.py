@@ -192,7 +192,7 @@ def main():
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument("--sample-seconds", type=int, choices=range(1, 6), default=3)
     parser.add_argument("--chromium", default=chromium_executable())
-    parser.add_argument("--output", type=Path)
+    parser.add_argument("--output", type=Path, help="Save detailed JSON and print a short summary.")
     parser.add_argument("--screenshot", type=Path)
     args = parser.parse_args()
     if args.runs < 1:
@@ -222,7 +222,17 @@ def main():
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(output + "\n", encoding="utf-8")
-    print(output)
+        metrics = report["median"]
+        print(f"Saved benchmark JSON to {args.output}")
+        print(
+            f"{report['build']} ({args.runs} runs), median first action {metrics['first_action_ms']:.1f} ms, "
+            f"transfer {metrics['transfer_bytes_to_first_action'] / 1024**2:.2f} MiB, "
+            f"frame gap p95 {metrics['frame_gap_p95_ms']:.1f} ms, "
+            f"frames over 50 ms {metrics['frames_over_50_ms']:g}, "
+            f"completed and restarted {report['completed_and_restarted_rounds']}/{args.runs}"
+        )
+    else:
+        print(output)
 
 
 if __name__ == "__main__":

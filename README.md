@@ -21,7 +21,7 @@ godot --path .
 
 - 저장소에서 시작한 Codex 대화의 스킬 선택기 또는 `$game-ui-composition`으로 UI 설계 절차를 적용한다. Codex `skills/list`에서 `repo` 범위와 활성 상태를 확인했다. [Composition Skill](.agents/skills/game-ui-composition/SKILL.md)
 - 씬, GDScript, 입력, 저장과 내보내기는 `$godot-game-development`에서 시작한다. [Godot 실무 스킬](.agents/skills/godot-game-development/SKILL.md)
-- 화면과 컴포넌트를 수정할 때 Figma의 관련 프레임과 `Afterlight` 변수를 읽고, 변경된 시각 토큰을 `ui/design_tokens.json`에 동기화한다. 입력, 레이아웃 적응과 데이터 상태는 네이티브 Godot 컴포넌트가 처리한다. [Figma 원본](https://www.figma.com/design/yj5yq098rjbwOH1h0WjGzr?node-id=7-76) · [구현 대응표](design/figma-map.md)
+- Standard 이상이거나 디자인 원본을 대조해야 할 때 Figma의 관련 프레임과 `Afterlight` 변수를 확인한다. 변경된 시각 토큰은 `ui/design_tokens.json`에 동기화한다. 입력, 레이아웃 적응과 데이터 상태는 네이티브 Godot 컴포넌트가 처리한다. [Figma 원본](https://www.figma.com/design/yj5yq098rjbwOH1h0WjGzr?node-id=7-76) · [구현 대응표](design/figma-map.md)
 - 다른 환경에서는 공식 Figma MCP에 로그인한 뒤 같은 파일의 접근 권한을 확인한다. 오프라인에서는 저장소의 토큰, 에셋, 캡처로 현재 구현을 실행할 수 있다. [Figma MCP 연결 안내](https://help.figma.com/hc/en-us/articles/32132100833559-Get-started-with-the-Figma-MCP-server)
 
 ## 검증과 웹 빌드
@@ -33,6 +33,8 @@ godot --headless --path . res://tests/ui_showcase.tscn -- --verify-ui
 ```
 
 `UI Showcase`는 실제 화면의 동일 컴포넌트를 사용한다. 자동 테스트는 포인터와 키 입력, 탐사 데이터 연동, 포커스 복원, 애니메이션 취소·재시작, 중복 방지와 한국어 전환을 검사한다.
+
+개발 중에는 변경한 컴포넌트와 상태를 확인한다. 릴리스와 브라우저·렌더러·모바일 입력 변경에는 아래 전체 검증을 사용한다.
 
 웹 빌드는 같은 버전의 공식 Godot Web 내보내기 템플릿을 사용한다. Godot 편집기의 **Editor → Manage Export Templates**에서 해당 버전의 템플릿을 준비한다. 단일 스레드 Compatibility Web 프리셋을 사용한다. [Godot Web 내보내기 안내](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html)
 

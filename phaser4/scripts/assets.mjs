@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const output = join(root, "public/assets/sandbox");
@@ -35,19 +36,32 @@ const names = ["atlas", "manifest", ...Object.keys(images), ...Object.keys(audio
 if (new Set(names).size !== names.length || names.some((name) => !/^[a-z][a-z0-9_-]*$/.test(name))) {
   throw new Error("Runtime asset names must be unique and contain only URL-safe characters.");
 }
-for (const pack of packs) {
-  const files = await listFiles(join(library, pack.id));
-  if (files.length !== pack.files || !files.some((file) => /license/i.test(file))) {
-    throw new Error(`Check the source files and license for pack ${pack.id}.`);
+async function verifyPacks() {
+  for (const pack of packs) {
+    const directory = join(library, pack.id);
+    const files = await listFiles(directory);
+    if (files.length !== pack.files || !files.some((file) => /license/i.test(file))) {
+      throw new Error(`Check the source files and license in ${relative(root, directory)}.`);
+    }
+  }
+}
+
+async function readAsset(path) {
+  try {
+    return await readFile(path);
+  } catch (error) {
+    if (!building && error.code === "ENOENT") return null;
+    throw error;
   }
 }
 
 const inputs = {
   "assets/runtime.json": hash(recipe),
   ...Object.fromEntries(await Promise.all(
-    [...Object.values(atlas), ...Object.values(images), ...Object.values(audio)].map(async (path) => [
-      path, hash(await readFile(input(path))),
-    ]),
+    [...Object.values(atlas), ...Object.values(images), ...Object.values(audio)].map(async (path) => {
+      const bytes = await readAsset(input(path));
+      return [path, bytes === null ? null : hash(bytes)];
+    }),
   )),
 };
 
@@ -59,13 +73,53 @@ const outputs = [
 
 async function snapshot(directory) {
   return Object.fromEntries(await Promise.all(outputs.map(async (name) => {
-    const bytes = await readFile(join(directory, name));
-    if (!bytes.length || bytes.length > 128 * 1024) throw new Error(`Asset file size limit: ${name}`);
+    const path = join(directory, name);
+    const bytes = await readAsset(path);
+    if (bytes === null) return [name, null];
+    if (!bytes.length || bytes.length > 128 * 1024) {
+      throw new Error(`Asset file size limit: ${relative(root, path)}`);
+    }
     return [name, { bytes: bytes.length, sha256: hash(bytes) }];
   })));
 }
 
+function differences(recorded, current, kind, prefix) {
+  const issues = [];
+  for (const name of new Set([...Object.keys(current), ...Object.keys(recorded)])) {
+    const path = relative(root, kind === "input" && name === "assets/runtime.json"
+      ? join(root, name) : join(prefix, name));
+    if (!Object.hasOwn(current, name)) issues.push(`Obsolete manifest ${kind} entry: ${path}`);
+    else if (current[name] === null) issues.push(`Missing ${kind} file: ${path}`);
+    else if (!Object.hasOwn(recorded, name)) issues.push(`Missing manifest ${kind} entry: ${path}`);
+    else if (!isDeepStrictEqual(current[name], recorded[name])) issues.push(`Changed ${kind}: ${path}`);
+  }
+  return issues;
+}
+
+async function manifestIssues() {
+  const path = join(output, "manifest.json");
+  const displayPath = relative(root, path);
+  const bytes = await readAsset(path);
+  if (bytes === null) return [`Missing asset manifest: ${displayPath}`];
+  let manifest;
+  try {
+    manifest = JSON.parse(bytes);
+  } catch {
+    return [`Invalid asset manifest JSON: ${displayPath}`];
+  }
+  const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  if (!isRecord(manifest) || Object.keys(manifest).length !== 2 ||
+      !isRecord(manifest.inputs) || !isRecord(manifest.artifacts)) {
+    return [`Invalid asset manifest structure: ${displayPath}`];
+  }
+  return [
+    ...differences(manifest.inputs, inputs, "input", library),
+    ...differences(manifest.artifacts, await snapshot(output), "artifact", output),
+  ];
+}
+
 if (building) {
+  await verifyPacks();
   const staging = join(root, ".tooling");
   await mkdir(staging, { recursive: true });
   const temp = await mkdtemp(join(staging, "assets-"));
@@ -102,10 +156,12 @@ if (building) {
     await rm(temp, { recursive: true, force: true });
   }
 } else {
-  const manifest = JSON.parse(await readFile(join(output, "manifest.json"), "utf8"));
-  const artifacts = await snapshot(output);
-  if (JSON.stringify(manifest) !== JSON.stringify({ inputs, artifacts })) {
-    throw new Error("Asset manifest is stale. Run npm run assets:build to regenerate it.");
+  const issues = await manifestIssues();
+  if (issues.length) {
+    console.error([...issues, "Run npm run assets:build after restoring any missing inputs."].join("\n"));
+    process.exitCode = 1;
+  } else {
+    await verifyPacks();
   }
 }
-console.log(`${packs.length} source packs and ${outputs.length} runtime files verified.`);
+if (!process.exitCode) console.log(`${packs.length} source packs and ${outputs.length} runtime files verified.`);

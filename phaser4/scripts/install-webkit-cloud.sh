@@ -4,7 +4,8 @@ cd "$(dirname "$0")/.."
 
 cloud_sources=/etc/apt/sources.list.d/caas-snapshot.list
 cloud_target="$PWD/.tooling/webkit"
-if [[ -e "$cloud_target/usr/lib/x86_64-linux-gnu/libGLESv2.so.2" ]]; then
+cloud_libs="$cloud_target/usr/lib/x86_64-linux-gnu"
+if [[ -e "$cloud_libs/libGLESv2.so.2" && -e "$cloud_libs/libgtk-4.so.1" ]]; then
   printf '%s\n' 'Cloud WebKit libraries are already present.'
   exit 0
 fi
