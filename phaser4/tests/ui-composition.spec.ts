@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("pause gates input and restores keyboard focus, position, progress and audio choice", async ({ page, hasTouch }) => {
   await page.goto("./?renderer=canvas");

@@ -20,6 +20,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - run: node scripts/test-setup-cloud.mjs
       - run: npx --no-install playwright install --with-deps chromium firefox webkit
       - run: npm run verify
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

@@ -36,6 +36,7 @@ jobs:
           cache: npm
           cache-dependency-path: phaser4/package-lock.json
       - run: npm ci --no-audit --no-fund
+      - run: node scripts/test-setup-cloud.mjs
       - run: npx --no-install playwright install --with-deps chromium firefox webkit
       - run: npm run verify
       - run: bash tools/verify-starters.sh phaser4

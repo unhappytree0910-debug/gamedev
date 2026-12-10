@@ -11,7 +11,16 @@ esac
 if [[ "$target" != phaser4 ]]; then
     engine=$(python3 tools/install-godot.py)
     AFTERLIGHT_GODOT="$engine" bash tools/build-web.sh
-    "$engine" --headless --path . res://tests/ui_showcase.tscn -- --verify-ui
+    native_timeout=${GAMEDEV_GODOT_NATIVE_TIMEOUT:-60s}
+    timeout --kill-after=5s "$native_timeout" "$engine" --headless --path . res://tests/ui_showcase.tscn -- --verify-ui || {
+        status=$?
+        if [[ "$status" == 124 || "$status" == 137 ]]; then
+            printf 'Godot native UI verification timed out after %s.\n' "$native_timeout" >&2
+        else
+            printf 'Godot native UI verification failed (exit %s).\n' "$status" >&2
+        fi
+        exit "$status"
+    }
     web_python=$(bash tools/setup-web-tests.sh)
     "$web_python" tools/verify-web.py --web-dir build/web
 fi

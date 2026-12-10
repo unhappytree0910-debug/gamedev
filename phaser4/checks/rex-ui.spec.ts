@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../tests/fixtures";
 
 test("Phaser 4 boots a RexUI label and receives its input event", async ({ page }) => {
   const errors: string[] = [];

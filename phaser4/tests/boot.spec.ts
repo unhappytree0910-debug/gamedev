@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("loads the atlas, Korean font and canvas without browser errors", async ({ page }) => {
   const errors: string[] = [];

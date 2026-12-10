@@ -2,9 +2,8 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, devices, webkit } from "@playwright/test";
+import type { AppServerOptions } from "./tests/fixtures";
 
-const devURL = "http://127.0.0.1:4188/";
-const buildURL = "http://127.0.0.1:4187/preview/";
 const webkitBundle = fileURLToPath(new URL(".tooling/webkit/usr/", import.meta.url));
 const webkitLibs = join(webkitBundle, "lib/x86_64-linux-gnu");
 const localWebkit = existsSync(join(webkitLibs, "libgtk-4.so.1"))
@@ -29,23 +28,24 @@ const chromium = {
   },
 };
 
-export default defineConfig({
+export default defineConfig<AppServerOptions>({
   testDir: "./tests",
   workers: process.env.CI ? 2 : 3,
   timeout: 25_000,
-  use: { viewport: { width: 960, height: 680 }, trace: "retain-on-failure", screenshot: "only-on-failure" },
+  use: {
+    appServerMode: "production",
+    viewport: { width: 960, height: 680 },
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+  },
   projects: [
-    { name: "development", use: { ...chromium, baseURL: devURL } },
-    { name: "production", use: { ...chromium, baseURL: buildURL } },
-    { name: "firefox", testIgnore: "**/webgl.spec.ts", use: { browserName: "firefox", baseURL: buildURL } },
-    { name: "webkit", testIgnore: "**/webgl.spec.ts", use: { browserName: "webkit", baseURL: buildURL, launchOptions: webkitLaunch } },
-    { name: "mobile-chromium", testIgnore: "**/webgl.spec.ts", use: { ...devices["Pixel 7"], ...chromium, baseURL: buildURL } },
+    { name: "development", use: { ...chromium, appServerMode: "development" } },
+    { name: "production", use: chromium },
+    { name: "firefox", testIgnore: "**/webgl.spec.ts", use: { browserName: "firefox" } },
+    { name: "webkit", testIgnore: "**/webgl.spec.ts", use: { browserName: "webkit", launchOptions: webkitLaunch } },
+    { name: "mobile-chromium", testIgnore: "**/webgl.spec.ts", use: { ...devices["Pixel 7"], ...chromium } },
     { name: "mobile-webkit", testIgnore: "**/webgl.spec.ts", use: {
-      ...devices["iPhone 13"], baseURL: buildURL, launchOptions: webkitLaunch,
+      ...devices["iPhone 13"], launchOptions: webkitLaunch,
     } },
-  ],
-  webServer: [
-    { command: "npm run dev -- --port 4188 --strictPort --bypass-lock", url: devURL },
-    { command: "npm run preview -- --port 4187 --strictPort --bypass-lock --base /preview/", url: buildURL },
   ],
 });

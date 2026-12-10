@@ -112,9 +112,12 @@ async function manifestIssues() {
       !isRecord(manifest.inputs) || !isRecord(manifest.artifacts)) {
     return [`Invalid asset manifest structure: ${displayPath}`];
   }
+  const expectedFiles = new Set([path, ...outputs.map((name) => join(output, name))]);
+  const unexpectedFiles = (await listFiles(output)).filter((file) => !expectedFiles.has(file));
   return [
     ...differences(manifest.inputs, inputs, "input", library),
     ...differences(manifest.artifacts, await snapshot(output), "artifact", output),
+    ...unexpectedFiles.map((file) => `Unlisted runtime file: ${relative(root, file)}`),
   ];
 }
 
@@ -158,7 +161,7 @@ if (building) {
 } else {
   const issues = await manifestIssues();
   if (issues.length) {
-    console.error([...issues, "Run npm run assets:build after restoring any missing inputs."].join("\n"));
+    console.error([...issues, "Remove unlisted files from the runtime folder. Run npm run assets:build after restoring any missing inputs."].join("\n"));
     process.exitCode = 1;
   } else {
     await verifyPacks();

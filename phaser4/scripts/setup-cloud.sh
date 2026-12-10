@@ -15,8 +15,8 @@ fi
 
 dependency_stamp=node_modules/.gamedev-setup
 node_version=$(node --version)
-lock_hash=$(sha256sum package-lock.json)
-dependency_key="$node_version $lock_hash"
+manifest_hashes=$(sha256sum package.json package-lock.json)
+dependency_key="$node_version $manifest_hashes"
 if [[ ! -x node_modules/.bin/playwright || ! -f node_modules/.package-lock.json || ! -f "$dependency_stamp" ]] ||
    [[ "$(<"$dependency_stamp")" != "$dependency_key" ]]; then
   npm ci --no-audit --no-fund
@@ -29,27 +29,49 @@ if [[ ! -e "$webkit_libs/libGLESv2.so.2" || ! -e "$webkit_libs/libgtk-4.so.1" ]]
   bash scripts/install-webkit-cloud.sh
 fi
 
-browsers=(chromium firefox webkit)
-# Use the pinned Playwright installer's registry for its cache paths, headless shell, and FFmpeg.
-missing_browsers=$(node --input-type=module - "${browsers[@]}" <<'JS'
-import { accessSync, constants } from 'node:fs';
+missing_browser_executables() {
+  # Use the pinned Playwright installer's registry for its cache paths, headless shell, and FFmpeg.
+  node --input-type=module - <<'JS'
+import { accessSync, constants, statSync } from 'node:fs';
 import { registry } from 'playwright-core/lib/coreBundle';
 
-for (const browser of registry.registry.resolveBrowsers(process.argv.slice(2), {})) {
+const missing = [];
+for (const browser of registry.registry.resolveBrowsers(['chromium', 'firefox', 'webkit'], {})) {
   try {
-    accessSync(browser.executablePath(), constants.X_OK);
+    const path = browser.executablePath();
+    accessSync(path, constants.X_OK);
+    if (!statSync(path).isFile()) missing.push(browser.name);
   } catch {
-    console.log(browser.name);
+    missing.push(browser.name);
   }
 }
+console.log(missing.join(' '));
 JS
-)
-if [[ -n "$missing_browsers" ]]; then
+}
+
+install_browsers() {
   if [[ -e "$webkit_libs/libGLESv2.so.2" && -e "$webkit_libs/libgtk-4.so.1" ]]; then
     # The stock installer checks system libraries and does not see the local WPE bundle.
-    PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 node_modules/.bin/playwright install "${browsers[@]}"
+    PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 node_modules/.bin/playwright install "$@"
   else
-    node_modules/.bin/playwright install "${browsers[@]}"
+    node_modules/.bin/playwright install "$@"
+  fi
+}
+
+missing_browsers=$(missing_browser_executables)
+if [[ -n "$missing_browsers" ]]; then
+  read -r -a browsers <<< "$missing_browsers"
+  install_browsers "${browsers[@]}"
+  missing_browsers=$(missing_browser_executables)
+  if [[ -n "$missing_browsers" ]]; then
+    # A stale INSTALLATION_COMPLETE marker can make a regular install skip a damaged cache entry.
+    read -r -a browsers <<< "$missing_browsers"
+    install_browsers --force "${browsers[@]}"
+    missing_browsers=$(missing_browser_executables)
+    if [[ -n "$missing_browsers" ]]; then
+      printf 'Missing Playwright executables after repair: %s\n' "$missing_browsers" >&2
+      exit 1
+    fi
   fi
 fi
 
