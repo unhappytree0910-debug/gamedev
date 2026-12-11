@@ -3,9 +3,9 @@ name: Godot Web verification
 on:
   push:
     branches: [main]
-    paths-ignore: ['phaser4/**', 'templates/phaser4/**', '.github/workflows/phaser-verify.yml']
+    paths-ignore: ['phaser4/**', 'templates/phaser4/**', 'templates/pixel-art/phaser4/**', '.github/workflows/phaser-verify.yml']
   pull_request:
-    paths-ignore: ['phaser4/**', 'templates/phaser4/**', '.github/workflows/phaser-verify.yml']
+    paths-ignore: ['phaser4/**', 'templates/phaser4/**', 'templates/pixel-art/phaser4/**', '.github/workflows/phaser-verify.yml']
   workflow_dispatch:
 
 permissions:

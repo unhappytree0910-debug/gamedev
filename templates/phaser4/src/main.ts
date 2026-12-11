@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { display } from "./display";
 import "./style.css";
 
 class MainScene extends Phaser.Scene {
@@ -12,11 +13,6 @@ new Phaser.Game({
   type: Phaser.AUTO,
   parent: "game",
   backgroundColor: "#182235",
-  scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
-    width: 960,
-    height: 540,
-  },
+  ...display,
   scene: MainScene,
 });

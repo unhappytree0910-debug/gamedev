@@ -4,7 +4,7 @@ set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 
 usage() {
-    printf 'Usage: %s godot|phaser4 game-name [projects-directory] [--example]\n' "$0" >&2
+    printf 'Usage: %s godot|phaser4 game-name [projects-directory] [--example|--pixel-art]\n' "$0" >&2
     exit 2
 }
 
@@ -23,6 +23,10 @@ for argument in "$@"; do
             [[ "$variant" == starter ]] || usage
             variant=example
             ;;
+        --pixel-art)
+            [[ "$variant" == starter ]] || usage
+            variant=pixel-art
+            ;;
         -*) usage ;;
         *)
             [[ -z "$projects_dir" ]] || usage
@@ -33,7 +37,7 @@ done
 
 case "$engine:$variant" in
     godot:*) tree=templates/godot ;;
-    phaser4:starter) tree=templates/phaser4 ;;
+    phaser4:starter|phaser4:pixel-art) tree=templates/phaser4 ;;
     phaser4:example) tree=phaser4 ;;
     *) usage ;;
 esac
@@ -55,6 +59,9 @@ fi
 stage=$(mktemp -d "$projects_dir/.gamedev-new-XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 git -C "$root" archive "$revision:$tree" | tar -xf - -C "$stage"
+if [[ "$variant" == pixel-art ]]; then
+    git -C "$root" archive "$revision:templates/pixel-art/$engine" | tar -xf - -C "$stage"
+fi
 
 shared_skill=.agents/skills/game-ui-composition
 git -C "$root" archive "$revision" "$shared_skill/SKILL.md" "$shared_skill/VERSION" | tar -xf - -C "$stage"
@@ -70,7 +77,7 @@ if [[ "$engine" == godot ]]; then
     fi
     sed -i "s/^config\/name=.*/config\/name=\"$game_name\"/" "$stage/project.godot"
 else
-    if [[ "$variant" == starter ]]; then
+    if [[ "$variant" != example ]]; then
         phaser_files=(phaser4/.nvmrc phaser4/.gitignore phaser4/tsconfig.json phaser4/vite.config.ts)
         for skill in $(git -C "$root" ls-tree --name-only "$revision:phaser4/.agents/skills"); do
             [[ "$skill" == gamedev-* ]] || phaser_files+=("phaser4/.agents/skills/$skill")

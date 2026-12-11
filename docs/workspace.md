@@ -39,6 +39,8 @@ bash tools/new-game.sh godot my-godot-game
 bash tools/new-game.sh phaser4 my-phaser-game
 bash tools/new-game.sh godot signal-relay --example
 bash tools/new-game.sh phaser4 relic-hunt --example
+bash tools/new-game.sh godot my-pixel-game --pixel-art
+bash tools/new-game.sh phaser4 my-pixel-web-game --pixel-art
 ```
 
 생성 명령은 현재 Git 커밋의 소스를 사용하고, 기본으로 저장소 옆 `projects/`에 결과를 만든다. 세 번째 인자로 다른 상위 폴더를 지정할 수 있다. 생성 후 해당 프로젝트의 `README.md`에서 설치·실행 명령을 확인한다.
@@ -47,6 +49,8 @@ bash tools/new-game.sh phaser4 relic-hunt --example
 | --- | --- | --- |
 | Godot | 기본 2D 씬, 고정 엔진 설치, 단일 스레드 Web 빌드 | Signal Relay의 터치·숫자 키, 시간 제한, 성공·실패·재시작 |
 | Phaser 4 | 반응형 캔버스, Phaser·TypeScript·Vite와 시작 화면 스모크 검사 | 유물 수집 게임의 조작·완료·재시작, 원본 에셋과 확장 도구 |
+
+`--pixel-art`는 320 × 180 논리 해상도, 정수 화면 배율, 최근접 이웃 필터와 픽셀 정렬이 설정된 시작점을 만든다. Godot은 `project.godot`, Phaser는 `src/display.ts`에서 기준 해상도를 조정할 수 있다. 타일과 에셋은 게임마다 [공통 픽셀 격자](../.agents/skills/game-ui-composition/SKILL.md#픽셀아트)에 맞춰 제작한다. `verify-starters.sh`는 두 엔진의 픽셀아트 시작점도 검증한다.
 
 [루트의 Afterlight UI 예제](../README.md) · [Phaser 유물 수집](../phaser4/README.md) · [공통 생성 명령](../tools/new-game.sh)
 

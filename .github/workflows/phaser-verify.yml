@@ -6,6 +6,7 @@ on:
     paths:
       - 'phaser4/**'
       - 'templates/phaser4/**'
+      - 'templates/pixel-art/phaser4/**'
       - '.agents/skills/game-ui-composition/**'
       - '.github/workflows/phaser-verify.yml'
       - 'tools/**'
@@ -13,6 +14,7 @@ on:
     paths:
       - 'phaser4/**'
       - 'templates/phaser4/**'
+      - 'templates/pixel-art/phaser4/**'
       - '.agents/skills/game-ui-composition/**'
       - '.github/workflows/phaser-verify.yml'
       - 'tools/**'
